@@ -37,7 +37,7 @@ export const WobbleCard = ({
         transition: "transform 0.1s ease-out",
       }}
       className={cn(
-        "mx-auto w-full bg-[#bf3a30]  relative rounded-2xl overflow-hidden  ",
+        "mx-auto w-full bg-[#73cdca]  relative rounded-2xl overflow-hidden  ",
         containerClassName
       )}
     >
@@ -70,7 +70,7 @@ const Noise = () => {
     <div
       className="absolute inset-0 w-full h-full scale-[1.2] transform opacity-10 [mask-image:radial-gradient(#fff,transparent,75%)] "
       style={{
-        backgroundImage: "url(/برجر-كبير-باربكيو-removebg-preview.png",
+        backgroundImage: "url(/static4.png",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         backgroundBlendMode: "multiply",

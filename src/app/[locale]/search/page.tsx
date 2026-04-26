@@ -167,7 +167,7 @@ export default function SearchPage() {
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-secondary mx-auto"></div>
             <p className="mt-4 text-gray-600">{isArabic ? 'جاري تحميل نتائج البحث...' : 'Loading search results...'}</p>
           </div>
         </div>
@@ -181,7 +181,7 @@ export default function SearchPage() {
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="text-center">
-            <h2 className="text-2xl font-bold text-red-600 mb-4">{isArabic ? 'خطأ في تحميل البيانات' : 'Error Loading Data'}</h2>
+            <h2 className="text-2xl font-bold text-secondary mb-4">{isArabic ? 'خطأ في تحميل البيانات' : 'Error Loading Data'}</h2>
             <p className="text-gray-600">{isArabic ? 'فشل في تحميل المنتجات أو الفئات. يرجى المحاولة لاحقاً.' : 'Failed to load products or categories. Please try again later.'}</p>
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function SearchPage() {
                   <X className="w-3 h-3 cursor-pointer" onClick={() => handleBrandToggle(filter)} />
                 </Badge>
               ))}
-              <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-red-600">
+              <Button variant="ghost" size="sm" onClick={clearAllFilters} className="text-secondary">
                 {isArabic ? 'مسح الكل' : 'Clear all'}
               </Button>
             </div>

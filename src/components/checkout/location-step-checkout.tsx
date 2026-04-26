@@ -151,7 +151,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="text-center mb-5">
-        <MapPin className="w-10 h-10 text-red-600 mx-auto mb-4" />
+        <MapPin className="w-10 h-10 text-secondary mx-auto mb-4" />
         <h2 className="text-2xl font-bold text-gray-900 mb-2">
           {isArabic ? 'حدد موقع التوصيل الخاص بك' : 'Set Your Delivery Location'}
         </h2>
@@ -174,7 +174,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
           <div className="bg-white border-2 border-gray-200 rounded-lg p-3 sm:p-4 shadow-sm hover:border-red-300 focus-within:border-red-500 transition-all duration-200">
             <div className={`flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3 ${isArabic ? 'flex-row-reverse' : 'flex-row'}`}>
               <div className="w-6 h-6 sm:w-8 sm:h-8 bg-red-100 rounded-full flex items-center justify-center">
-                <svg className="w-3 h-3 sm:w-4 sm:h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3 h-3 sm:w-4 sm:h-4 text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -205,7 +205,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
                 
                 {suggestLoading && (
                   <div className={`absolute ${isArabic ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 flex items-center gap-1 text-xs text-gray-400`}>
-                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 border-2 border-secondary border-t-transparent rounded-full animate-spin"></div>
                     <span className="text-xs">{isArabic ? 'جاري البحث...' : 'Searching...'}</span>
                   </div>
                 )}
@@ -228,7 +228,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
                         }}
                       >
                         <div className={`flex items-center gap-2 ${isArabic ? 'flex-row-reverse' : 'flex-row'}`}>
-                          <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-red-500 rounded-full"></div>
+                          <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-secondary rounded-full"></div>
                           <span className="truncate">{s.display_name}</span>
                         </div>
                       </li>
@@ -239,7 +239,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
               
               <Button 
                 type="submit" 
-                className="bg-red-600 hover:bg-red-700 px-4 sm:px-6 py-2.5 sm:py-3 h-10 sm:h-12 flex items-center gap-1.5 sm:gap-2 transition-all duration-200 shadow-sm hover:shadow-md text-sm sm:text-base" 
+                className="bg-secondary hover:bg-primary px-4 sm:px-6 py-2.5 sm:py-3 h-10 sm:h-12 flex items-center gap-1.5 sm:gap-2 transition-all duration-200 shadow-sm hover:shadow-md text-sm sm:text-base" 
                 disabled={manualLoading}
               >
                 {manualLoading ? (
@@ -281,7 +281,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
         <>
           <div className="flex flex-col items-start gap-2 bg-red-50 rounded-lg shadow p-3 mt-2">
             <div className="flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-red-600" />
+              <MapPin className="w-5 h-5 text-secondary" />
               <span className="font-semibold text-gray-900 break-words">{location.address}</span>
             </div>
             {/* <span className="text-xs text-gray-500 ml-7">
@@ -289,7 +289,7 @@ export default function LocationStepCheckout({ onLocationSet, initialLocation }:
             </span> */}
           </div>
           <Button 
-            className="w-full bg-red-600 hover:bg-red-700 mt-4" 
+            className="w-full bg-secondary hover:bg-primary mt-4" 
             onClick={() => { if (!error) onLocationSet(location); }}
             disabled={!!error}
           >

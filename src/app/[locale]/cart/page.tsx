@@ -96,7 +96,7 @@ export default function CartPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-secondary mx-auto mb-4"></div>
           <p className="text-gray-600">{isArabic ? 'جاري تحميل السلة...' : 'Loading cart...'}</p>
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function CartPage() {
           <div className="text-center">
             <div className="text-red-500 mb-4">{isArabic ? 'حدث خطأ أثناء تحميل السلة' : 'Error loading cart'}</div>
             <p className="text-gray-600 mb-8">{error}</p>
-            <Button onClick={fetchCartFromServer} className="bg-red-600 hover:bg-red-700">
+            <Button onClick={fetchCartFromServer} className="bg-secondary hover:bg-primary">
               {isArabic ? 'إعادة المحاولة' : 'Retry'}
             </Button>
           </div>
@@ -127,7 +127,7 @@ export default function CartPage() {
             <ShoppingBag className="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h1 className="text-2xl font-semibold text-gray-900 mb-2">{isArabic ? 'سلة التسوق فارغة' : 'Your cart is empty'}</h1>
             <p className="text-gray-600 mb-8">{isArabic ? 'أضف بعض المنتجات للبدء' : 'Add some products to get started'}</p>
-            <Button onClick={() => router.push("/shop")} className="bg-red-600 hover:bg-red-700">
+            <Button onClick={() => router.push("/shop")} className="bg-secondary hover:bg-primary">
               {isArabic ? 'تابع التسوق' : 'Continue Shopping'}
             </Button>
           </div>
@@ -189,7 +189,7 @@ export default function CartPage() {
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 {isArabic ? 'متابعة التسوق' : 'Continue Shopping'}
               </Button>
-              <Button variant="outline" onClick={() => clear()} className="bg-transparent text-red-600 border-red-200 hover:text-red-700 cursor-pointer">
+              <Button variant="outline" onClick={() => clear()} className="bg-transparent text-secondary border-red-200 hover:text-red-700 cursor-pointer">
                 {isArabic ? 'إفراغ السلة' : 'Clear Cart'}
               </Button>
             </div>

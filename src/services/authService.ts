@@ -79,9 +79,9 @@ export const registerUser = async (userData: {
   phone_number: string;
   city: string;
   states: string;
-  lat: number;
-  long: number;
-  address: string;
+  lat?: number;
+  long?: number;
+  address?: string;
   address_1?: string;
 }) => {
   try {

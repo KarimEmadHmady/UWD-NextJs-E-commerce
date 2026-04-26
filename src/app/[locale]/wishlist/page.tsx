@@ -111,7 +111,7 @@ export default function WishlistPage() {
             <Heart className="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h2 className="text-2xl font-semibold text-gray-900 mb-2">{isArabic ? 'قائمة المفضلة فارغة' : 'Your wishlist is empty'}</h2>
             <p className="text-gray-600 mb-8">{isArabic ? 'ابدأ بإضافة منتجاتك المفضلة للاحتفاظ بها لاحقًا.' : 'Start adding your favorite products to save them for later.'}</p>
-            <Button onClick={() => router.push(`/${locale}/shop`)} className="bg-red-600 hover:bg-red-700">
+            <Button onClick={() => router.push(`/${locale}/shop`)} className="bg-secondary hover:bg-primary">
               {isArabic ? 'تابع التسوق' : 'Continue Shopping'}
             </Button>
           </div>

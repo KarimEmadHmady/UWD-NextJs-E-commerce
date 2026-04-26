@@ -99,7 +99,7 @@ export default function CategorySection({ categories, loading, error }: Category
       <div className="w-full bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="text-center">
-            <h2 className="text-lg font-semibold text-red-600 mb-2">خطأ في تحميل الفئات</h2>
+            <h2 className="text-lg font-semibold text-secondary mb-2">خطأ في تحميل الفئات</h2>
             <p className="text-sm text-gray-500">{error}</p>
           </div>
         </div>

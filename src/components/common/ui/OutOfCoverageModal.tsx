@@ -91,9 +91,9 @@ export default function OutOfCoverageModal({ onClose }: { onClose: () => void })
         {/* Header with Icon */}
         <div className="flex flex-col items-center mb-6">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-            <MapPin className="w-8 h-8 text-red-600" />
+            <MapPin className="w-8 h-8 text-secondary" />
           </div>
-          <h2 className="text-2xl font-bold text-red-600 mb-2">
+          <h2 className="text-2xl font-bold text-secondary mb-2">
             {isArabic ? 'العنوان خارج نطاق التغطية' : 'Address Outside Service Area'}
           </h2>
         </div>
@@ -166,7 +166,7 @@ export default function OutOfCoverageModal({ onClose }: { onClose: () => void })
         {/* Action Button */}
         <button
           onClick={onClose}
-          className="mt-6 w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 cursor-pointer"
+          className="mt-6 w-full bg-secondary hover:bg-primary text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 cursor-pointer"
         >
           {isArabic ? 'فهمت، سأختار عنوان آخر' : 'Got it, I\'ll choose another address'}
         </button>
@@ -230,7 +230,7 @@ export default function OutOfCoverageModal({ onClose }: { onClose: () => void })
                   {isArabic ? 'احصل على موقعك الحالي' : 'Get Current Location'}
                 </button>
               </div>
-              {searchError && <div className="text-red-600 mb-2 text-sm">{searchError}</div>}
+              {searchError && <div className="text-secondary mb-2 text-sm">{searchError}</div>}
               <ManualMap
                 lat={userLocation?.latitude || 30.0444}
                 lng={userLocation?.longitude || 31.2357}

@@ -55,7 +55,7 @@ export default function ContactPage() {
       icon: MapPin,
       title: "زورونا في مطعم روكسي",
       details: ["الدقى", "مصر الجديدة", "التجمع"],
-      color: "text-red-600",
+      color: "text-secondary",
       bgColor: "bg-red-100",
     },
     {
@@ -200,7 +200,7 @@ export default function ContactPage() {
                     />
                   </div>
 
-                  <Button type="submit" disabled={isSubmitting} className="w-full bg-red-600 hover:bg-red-700 py-3">
+                  <Button type="submit" disabled={isSubmitting} className="w-full bg-secondary hover:bg-primary py-3">
                     {isSubmitting ? (
                       <>
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>

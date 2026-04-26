@@ -69,7 +69,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
         }
       }}
     >
-      <span className="relative z-10 px-2 text-center">
+      <span className="relative z-10 px-2 text-center ">
         {children}
       </span>
     </div>

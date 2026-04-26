@@ -233,7 +233,7 @@ export default function Navigation() {
       >
         <Link
           href={hrefWithLocale}
-          className={`flex items-center justify-between h-16 px-4 text-sm text-black transition-colors duration-250 hover:text-red-600 md:hover:text-red-600 underline underline-offset-4 decoration-red-600 ${hasChildren ? "cursor-pointer" : ""} ${level > 0 ? "md:px-6 md:py-2 md:h-auto" : ""} ${isOpen ? "text-red-600" : ""}`}
+          className={`flex items-center justify-between h-16 px-4 text-sm text-black transition-colors duration-250 hover:text-secondary md:hover:text-secondary underline underline-offset-4 decoration-secondary ${hasChildren ? "cursor-pointer" : ""} ${level > 0 ? "md:px-6 md:py-2 md:h-auto" : ""} ${isOpen ? "text-secondary" : ""}`}
           onClick={e => {
             if (hasChildren && window.innerWidth <= 768) {
               e.preventDefault();
@@ -323,7 +323,7 @@ export default function Navigation() {
             alt="Logo"
             width={100}
             height={100}
-            className="object-contain h-16 w-[120px]"
+            className="object-contain h-32 w-[120px]"
             priority
           />
         </Link>
@@ -364,13 +364,13 @@ export default function Navigation() {
                 tabIndex={-1}
               >
                 <button
-                  className={`block w-full text-left px-4 py-2 text-sm ${lang === 'en' ? 'text-red-600 font-bold' : 'text-black'} hover:bg-gray-50`}
+                  className={`block w-full text-left px-4 py-2 text-sm ${lang === 'en' ? 'text-secondary font-bold' : 'text-black'} hover:bg-gray-50`}
                   onClick={() => { handleLangSwitch('en'); setLangDropdownOpen(false); }}
                 >
                   EN
                 </button>
                 <button
-                  className={`block w-full text-left px-4 py-2 text-sm ${lang === 'ar' ? 'text-red-600 font-bold' : 'text-black'} hover:bg-gray-50`}
+                  className={`block w-full text-left px-4 py-2 text-sm ${lang === 'ar' ? 'text-secondary font-bold' : 'text-black'} hover:bg-gray-50`}
                   onClick={() => { handleLangSwitch('ar'); setLangDropdownOpen(false); }}
                 >
                   AR
@@ -398,21 +398,21 @@ export default function Navigation() {
               >
                 <Heart className={`w-5 h-5 ${wishlistCount > 0 ? "fill-red-500 text-red-500" : "text-black"}`} />
                 {wishlistCount > 0 && (
-                  <span className="absolute -top-[5px] -right-[8px] bg-red-500 text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center border-2 bg-red-500 ">
+                  <span className="absolute -top-[5px] -right-[8px] bg-secondary text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center border-2 bg-secondary ">
                     {wishlistCount}
                   </span>
                 )}
               </button>
             </li>
             <li>
-              <Link href="/search" className="p-1 text-lg text-black transition-colors duration-250 hover:text-red-600 transition-transform duration-200 hover:scale-110">
+              <Link href="/search" className="p-1 text-lg text-black transition-colors duration-250 hover:text-secondary transition-transform duration-200 hover:scale-110">
                 <Search className="w-5 h-5" />
               </Link>
             </li>
             <li className="relative cursor-pointer">
               <button
                 type="button"
-                className="p-1 text-lg text-black transition-colors duration-250 hover:text-red-600 cursor-pointer transition-transform duration-200 hover:scale-110 flex items-center"
+                className="p-1 text-lg text-black transition-colors duration-250 hover:text-secondary cursor-pointer transition-transform duration-200 hover:scale-110 flex items-center"
                 aria-label={isAuthenticated ? "Open profile menu" : "Login"}
                 onClick={() => setProfileDropdownOpen((open) => !open)}
               >
@@ -429,7 +429,7 @@ export default function Navigation() {
                         {lang === 'ar' ? 'الملف الشخصي' : 'Profile'}
                       </button>
                       <button
-                        className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50 cursor-pointer"
+                        className="block w-full text-left px-4 py-2 text-sm text-secondary hover:bg-gray-50 cursor-pointer"
                         onClick={() => { logout(); setProfileDropdownOpen(false); }}
                       >
                         {lang === 'ar' ? 'تسجيل الخروج' : 'Sign Out'}
@@ -449,13 +449,13 @@ export default function Navigation() {
             <li className="relative cursor-pointer">
               <button
                 type="button"
-                className="p-1 text-lg text-black transition-colors duration-250 hover:text-red-600 cursor-pointer transition-transform duration-200 hover:scale-110"
+                className="p-1 text-lg text-black transition-colors duration-250 hover:text-secondary cursor-pointer transition-transform duration-200 hover:scale-110"
                 aria-label="Open cart"
                 onClick={() => setIsSideCartOpen(true)}
               >
                 <ShoppingCart className="w-5 h-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-[5px] -right-[8px] bg-red-600 text-white text-xs font-bold rounded-full  min-w-[18px] h-[18px] flex items-center justify-center border-2 bg-black ">
+                  <span className="absolute -top-[5px] -right-[8px] bg-secondary text-white text-xs font-bold rounded-full  min-w-[18px] h-[18px] flex items-center justify-center border-2  ">
                     {cartCount}
                   </span>
                 )}
@@ -497,7 +497,7 @@ export default function Navigation() {
                     {cat.image && (
                       <img src={cat.image} alt={cat.name} className="w-14 h-14 object-cover rounded-full mb-1" />
                     )}
-                    <span className="text-sm font-medium text-black group-hover:text-red-600 text-center line-clamp-2">{cat.name}</span>
+                    <span className="text-sm font-medium text-black group-hover:text-secondary text-center line-clamp-2">{cat.name}</span>
                   </Link>
                 ))}
               </div>
@@ -527,7 +527,7 @@ export default function Navigation() {
             <li key={item.label}>
               <Link
                 href={`/${lang}${item.href}`.replace(/\/+/g, '/')}
-                className="block px-6 py-3 text-base font-medium text-black hover:text-red-600 md:hover:text-bule-600 transition-colors duration-200 underline underline-offset-4 decoration-red-600"
+                className="block px-6 py-3 text-base font-medium text-black hover:text-secondary md:hover:text-bule-600 transition-colors duration-200 underline underline-offset-4 decoration-secondary"
                 onClick={toggleMobileMenu}
               >
                 {item.label}
@@ -549,8 +549,8 @@ export default function Navigation() {
               <button
                 className={`px-4 py-1 text-sm font-semibold rounded-full transition-all duration-300 ${
                   lang === "en"
-                    ? "bg-red-600 text-white shadow-md"
-                    : "text-gray-600 hover:text-red-600"
+                    ? "bg-secondary text-white shadow-md"
+                    : "text-gray-600 hover:text-secondary"
                 }`}
                 onClick={() => handleLangSwitch("en")}
                 disabled={lang === "en"}
@@ -560,8 +560,8 @@ export default function Navigation() {
               <button
                 className={`px-4 py-1 text-sm font-semibold rounded-full transition-all duration-300 ${
                   lang === "ar"
-                    ? "bg-red-600 text-white shadow-md"
-                    : "text-gray-600 hover:text-red-600"
+                    ? "bg-secondary text-white shadow-md"
+                    : "text-gray-600 hover:text-secondary"
                 }`}
                 onClick={() => handleLangSwitch("ar")}
                 disabled={lang === "ar"}

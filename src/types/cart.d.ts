@@ -1,7 +1,7 @@
 // src/types/cart.d.ts 
 export interface CartItem {
   id: number;
-  key?: string; // Server cart item key
+  key?: string; 
   name: string;
   price: number;
   quantity: number;

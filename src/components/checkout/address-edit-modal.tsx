@@ -216,7 +216,7 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
             <X className="w-6 h-6" />
           </button>
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 pr-8">
-            <MapPin className="w-5 h-5 text-red-600" />
+            <MapPin className="w-5 h-5 text-secondary" />
             {isArabic ? 'تعديل العنوان' : 'Edit Address'}
           </h2>
         </div>
@@ -232,7 +232,7 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
               <div>
                 <Label className="text-xs mb-1 flex items-center gap-1">
-                  <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                  <span className="w-2 h-2 bg-secondary rounded-full"></span>
                   {isArabic ? 'الاسم الأول' : 'First Name'}
                 </Label>
                 <Input 
@@ -243,7 +243,7 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
               </div>
               <div>
                 <Label className="text-xs mb-1 flex items-center gap-1">
-                  <span className="w-2 h-2 bg-red-500 rounded-full"></span>
+                  <span className="w-2 h-2 bg-secondary rounded-full"></span>
                   {isArabic ? 'الاسم الأخير' : 'Last Name'}
                 </Label>
                 <Input 
@@ -394,7 +394,7 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
               className={`text-sm p-2 rounded-lg ${
                 locationCheckMsg.startsWith('✔️')
                   ? 'text-green-700 bg-green-50 border border-green-200'
-                  : 'text-red-600 bg-red-50 border border-red-200'
+                  : 'text-secondary bg-red-50 border border-red-200'
               }`}
             >
               {locationCheckMsg}
@@ -406,7 +406,7 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
         {/* Footer - Fixed */}
         <div className="p-4 border-t border-gray-200 flex-shrink-0">
           <Button 
-            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 text-sm font-semibold" 
+            className="w-full bg-secondary hover:bg-primary text-white py-3 text-sm font-semibold" 
             onClick={handleSave} 
             loading={saving} 
             disabled={locationCheckMsg.startsWith('❌') || locationCheckLoading}

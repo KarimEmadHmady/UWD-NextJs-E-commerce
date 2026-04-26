@@ -49,7 +49,7 @@ export default function OrderConfirmationPage() {
 
           <h2 className="text-2xl font-bold mb-2 text-gray-900">{isArabic ? 'لا يوجد طلبات' : 'No order found'}</h2>
           <p className="text-gray-600 mb-6">{isArabic ? 'لم تقم بأي طلب بعد.' : 'You have not placed any order yet.'}</p>
-          <Button onClick={() => router.push('/shop')} className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-full text-lg font-semibold shadow">
+          <Button onClick={() => router.push('/shop')} className="bg-secondary hover:bg-primary text-white px-6 py-2 rounded-full text-lg font-semibold shadow">
             {isArabic ? 'تسوق الآن' : 'Go Shopping Now'}
           </Button>
         </div>
@@ -225,8 +225,8 @@ export default function OrderConfirmationPage() {
 
               {/* Actions */}
               <div className="flex flex-col sm:flex-row gap-4 relative">
-                <Button onClick={() => { setShowTrackMsg(true); setTimeout(() => setShowTrackMsg(false), 2000); }} className="flex-1 text-black  hover:bg-gray-50 border-[1px] border-gray-200 cursor-pointer border-inputborder-input cursor-pointer gap-2">
-                  <Package className="w-4 h-4 mr-2 text-black" />
+                <Button onClick={() => { setShowTrackMsg(true); setTimeout(() => setShowTrackMsg(false), 2000); }} className="flex-1 text-gray-50 hover:text-black  hover:bg-gray-50 border-[1px] border-gray-200 cursor-pointer border-inputborder-input cursor-pointer gap-2">
+                  <Package className="w-4 h-4 mr-2 text-gray-50 hover:text-black" />
                   {isArabic ? 'تتبع الطلب' : 'Track  Order'}
                 </Button>
                 <Button variant="outline" className="flex-1 bg-transparent cursor-pointer gap-2" onClick={handleDownload}>
@@ -274,7 +274,7 @@ export default function OrderConfirmationPage() {
               <Card className="sticky top-4">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Receipt className="w-5 h-5 text-red-600" />
+                    <Receipt className="w-5 h-5 text-secondary" />
                     {isArabic ? 'ملخص الطلب' : 'Order Summary'}
                   </CardTitle>
                 </CardHeader>
@@ -319,7 +319,7 @@ export default function OrderConfirmationPage() {
                     <hr className="border-gray-200" />
                     <div className="flex justify-between text-lg font-semibold text-gray-900">
                       <span className="flex items-center gap-2">
-                        <Calculator className="w-5 h-5 text-red-600" />
+                        <Calculator className="w-5 h-5 text-secondary" />
                         {isArabic ? 'الإجمالي ' : 'Total'}
                       </span>
                       <span>{formatPrice(orderSummary.total)}</span>
@@ -330,21 +330,21 @@ export default function OrderConfirmationPage() {
                     <h3 className="font-semibold text-gray-900 mb-3">{isArabic ? 'ما التالي؟' : "What's Next?"}</h3>
                     <div className="space-y-3 text-sm text-gray-600">
                       <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2"></div>
+                        <div className="w-2 h-2 bg-secondary rounded-full mt-2"></div>
                         <span>{isArabic ? 'ستصلك رسالة تأكيد الطلب على البريد الإلكتروني قريبًا' : "You'll receive an order confirmation by email soon"}</span>
                       </div>
                       <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2"></div>
+                        <div className="w-2 h-2 bg-secondary rounded-full mt-2"></div>
                         <span>{isArabic ? 'سنقوم بإعلامك عند خروج الطلب للتوصيل' : "We'll notify you when your  are out for delivery"}</span>
                       </div>
                       <div className="flex items-start gap-2">
-                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2"></div>
+                        <div className="w-2 h-2 bg-secondary rounded-full mt-2"></div>
                         <span>{isArabic ? 'استمتع بوجبتك الطازجة واللذيذة!' : 'Enjoy your fresh and delicious !'}</span>
                       </div>
                     </div>
                   </div>
 
-                  <Button onClick={() => router.push("/shop")} className="w-full mt-6 bg-red-600 hover:bg-red-700">
+                  <Button onClick={() => router.push("/shop")} className="w-full mt-6 bg-secondary hover:bg-primary">
                     {isArabic ? 'اطلب المزيد' : 'Order More'}
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>

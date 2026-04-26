@@ -115,7 +115,7 @@ export default function ProductGrid() {
     return (
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error Loading Products</h2>
+          <h2 className="text-2xl font-bold text-secondary mb-4">Error Loading Products</h2>
           <p className="text-gray-600">Failed to load products. Please try again later.</p>
         </div>
       </div>

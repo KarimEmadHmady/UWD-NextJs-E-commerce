@@ -1,0 +1,312 @@
+"use client"
+
+import { useState } from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/common/card/card"
+import { Button } from "@/components/common/Button/Button"
+import { CustomButton } from "@/components/common/Button"
+import { Input } from "@/components/common/input/input"
+import { PhoneInput } from "@/components/common/input/phone-input"
+import { Label } from "@/components/common/label/label"
+import { MapPin, Phone, Edit, X } from "lucide-react"
+import LocationStep from "@/components/checkout/location-step"
+import AddressEditModal from "@/components/checkout/address-edit-modal"
+import { addAddressService } from "@/services/addressService"
+import type { Address } from "@/types"
+
+interface AddressesTabProps {
+  allAddresses: Address[]
+  addressesLoading: boolean
+  isArabic: boolean
+  token: string
+  checkLocation: (loc: any) => Promise<any>
+  locationCheckLoading: boolean
+  notify: (type: string, msg: string) => void
+  refetch: () => void
+  showOutOfCoverageModal: boolean
+  setShowOutOfCoverageModal: (v: boolean) => void
+}
+
+function parseCityStateFromAddress(address: string) {
+  const parts = address.split(',').map((s) => s.trim())
+  return {
+    region: parts[2] || '',
+    city: parts[3] || '',
+  }
+}
+
+export default function AddressesTab({
+  allAddresses,
+  addressesLoading,
+  isArabic,
+  token,
+  checkLocation,
+  locationCheckLoading,
+  notify,
+  refetch,
+  showOutOfCoverageModal,
+  setShowOutOfCoverageModal,
+}: AddressesTabProps) {
+  const [showLocationModal, setShowLocationModal] = useState(false)
+  const [addressForm, setAddressForm] = useState({
+    name: '', phone: '', street: '', city: '', region: '', country: '', notes: '',
+    location: null as null | { address: string; latitude: number; longitude: number },
+    label: '',
+  })
+  const [locationCheckMsg, setLocationCheckMsg] = useState('')
+  const [newLocation, setNewLocation] = useState<{ address: string; latitude: number; longitude: number } | null>(null)
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [email, setEmail] = useState('')
+  const [editAddress, setEditAddress] = useState<Address | null>(null)
+  const [defaultAddressId] = useState(() => {
+    const firstDefault = allAddresses.find((a) => a.isDefault)?.id
+    return firstDefault || allAddresses[0]?.id || ''
+  })
+
+  const handleLocationSet = async (loc: any) => {
+    setLocationCheckMsg('')
+    setNewLocation(null)
+    if (!loc) return
+    const result = await checkLocation({ latitude: loc.latitude, longitude: loc.longitude, address: loc.address })
+    if (result.meta?.requestStatus === 'fulfilled') {
+      setLocationCheckMsg('✔️ This address is within our service area.')
+      setNewLocation(loc)
+      setAddressForm((prev) => ({ ...prev, location: loc }))
+    } else {
+      setLocationCheckMsg('❌ This address is outside our service area.')
+      setNewLocation(null)
+      setAddressForm((prev) => ({ ...prev, location: null }))
+      setShowOutOfCoverageModal(true)
+    }
+  }
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>{isArabic ? 'العناوين المحفوظة' : 'Saved Addresses'}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {addressesLoading && (
+            <div className="text-center text-gray-500 py-4">
+              {isArabic ? 'جاري تحميل العناوين...' : 'Loading addresses...'}
+            </div>
+          )}
+          <div className="flex justify-end mb-4">
+            <CustomButton
+              className="pb-[20px] cursor-pointer border-none outline-none"
+              onClick={() => setShowLocationModal(true)}
+            >
+              {isArabic ? '+ إضافة عنوان جديد' : '+ Add New Address'}
+            </CustomButton>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {allAddresses.length === 0 && !addressesLoading && (
+              <div className="text-gray-500 col-span-3 text-center">
+                {isArabic ? 'لا يوجد عناوين.' : 'No addresses found.'}
+              </div>
+            )}
+            {allAddresses.map((addr, idx) => {
+              const isDefault = defaultAddressId === addr.id
+              return (
+                <div
+                  key={addr.id || idx}
+                  className={`relative bg-white rounded-2xl shadow-sm hover:shadow-lg border transition-shadow duration-200 p-6 flex flex-col gap-2 ${
+                    isDefault ? 'border-secondary ring-2 ring-red-200' : 'border-gray-200'
+                  }`}
+                  style={{ minHeight: 180 }}
+                >
+                  {isDefault && (
+                    <span className="absolute top-2 right-2 bg-secondary text-white text-xs px-2 py-1 rounded-full z-10">
+                      {isArabic ? 'افتراضي' : 'Default'}
+                    </span>
+                  )}
+                  {addr.label && (
+                    <span className="absolute -top-2 -left-3 bg-secondary text-white text-xs px-2 py-1 rounded-full z-10 shadow">
+                      {addr.label}
+                    </span>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-2 right-2 cursor-pointer"
+                    onClick={() => setEditAddress(addr)}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </Button>
+                  <div className="flex flex-col mb-1">
+                    <span className="text-xl font-bold text-gray-900">{addr.name || addr.first_name || '-'}</span>
+                    {addr.email && <span className="text-xs text-gray-400">{addr.email}</span>}
+                  </div>
+                  <div className="flex items-center gap-2 text-gray-700 text-sm mb-1">
+                    <Phone className="w-4 h-4 text-red-400" />
+                    <span className="font-medium">{addr.phone || '-'}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-gray-700 text-sm mt-1">
+                    <MapPin className="w-4 h-4 text-red-500" />
+                    <span className="break-words">{addr.address_1 || addr.street || '-'}</span>
+                  </div>
+                  <div className="flex gap-2 text-gray-500 text-xs mt-2">
+                    <span>{addr.city || '-'}</span>
+                    <span>|</span>
+                    <span>{addr.region || addr.state || '-'}</span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Add New Address Modal */}
+      {showLocationModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-lg shadow-lg sm:w-[70%] w-[95%] h-[100%] overflow-y-auto p-6 relative">
+            <button
+              className="absolute top-3 right-3 text-gray-400 hover:text-red-500"
+              onClick={() => setShowLocationModal(false)}
+              aria-label="Close"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <h2 className="text-xl font-bold mb-4 text-gray-900">
+              {isArabic ? 'إضافة عنوان جديد' : 'Add New Address'}
+            </h2>
+            <LocationStep
+              onLocationSet={handleLocationSet}
+              forceOutOfCoverageModal={showOutOfCoverageModal}
+              onCloseOutOfCoverageModal={() => setShowOutOfCoverageModal(false)}
+            />
+            {locationCheckMsg && (
+              <div
+                className={`mt-2 text-sm ${
+                  locationCheckMsg.startsWith('✔️')
+                    ? 'text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2'
+                    : 'text-secondary'
+                }`}
+              >
+                {locationCheckMsg}
+              </div>
+            )}
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
+              <div>
+                <Label className="text-xs mb-1">Label</Label>
+                <Input
+                  name="label"
+                  placeholder="Label (e.g. Home, Work)"
+                  value={addressForm.label || ''}
+                  onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label className="text-xs mb-1">Phone</Label>
+                <PhoneInput
+                  value={addressForm.phone || ''}
+                  onChange={(value) => setAddressForm({ ...addressForm, phone: value })}
+                  placeholder="Phone Number"
+                  required
+                />
+              </div>
+              <div>
+                <Label className="text-xs mb-1">First Name</Label>
+                <Input
+                  name="firstName"
+                  placeholder="First Name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label className="text-xs mb-1">Last Name</Label>
+                <Input
+                  name="lastName"
+                  placeholder="Last Name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label className="text-xs mb-1">Email</Label>
+                <Input
+                  name="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label className="text-xs mb-1">Region</Label>
+                <Input
+                  name="region"
+                  placeholder="Region"
+                  value={addressForm.region || ''}
+                  onChange={(e) => setAddressForm({ ...addressForm, region: e.target.value })}
+                />
+              </div>
+            </div>
+            <Button
+              className="mt-4 w-full bg-blue-600 hover:bg-blue-800 text-white cursor-pointer"
+              onClick={async () => {
+                if (!newLocation) {
+                  notify('error', 'Please select a valid location within our service area!')
+                  return
+                }
+                if (!firstName || !lastName || !email || !addressForm.label || !addressForm.phone) {
+                  notify('error', 'Please fill all required fields!')
+                  return
+                }
+                const { city, region } = parseCityStateFromAddress(newLocation.address)
+                const payload = {
+                  label: addressForm.label,
+                  first_name: firstName,
+                  last_name: lastName,
+                  email,
+                  phone: addressForm.phone,
+                  address_1: newLocation.address,
+                  address_2: '',
+                  city,
+                  region,
+                  country: 'EG',
+                  lat: newLocation.latitude,
+                  long: newLocation.longitude,
+                }
+                try {
+                  if (!token) {
+                    notify('error', 'You must be logged in to add an address!')
+                    return
+                  }
+                  await addAddressService(payload, token)
+                  if (typeof refetch === 'function') await refetch()
+                  setShowLocationModal(false)
+                  setAddressForm({ name: '', phone: '', street: '', city: '', region: '', country: '', notes: '', location: null, label: '' })
+                  setLocationCheckMsg('')
+                  setNewLocation(null)
+                  setFirstName('')
+                  setLastName('')
+                  setEmail('')
+                } catch (e: any) {
+                  notify('error', e.message || 'Failed to save address!')
+                }
+              }}
+              disabled={locationCheckLoading}
+            >
+              {locationCheckLoading ? 'Checking...' : 'Save Address'}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editAddress && (
+        <AddressEditModal
+          address={editAddress}
+          token={token}
+          onClose={() => setEditAddress(null)}
+          onSave={refetch}
+          forceOutOfCoverageModal={showOutOfCoverageModal}
+          onCloseOutOfCoverageModal={() => setShowOutOfCoverageModal(false)}
+        />
+      )}
+    </>
+  )
+}

@@ -21,6 +21,8 @@ interface Address {
   notes?: string;
   isDefault?: boolean;
   address?: string;
+   lat?: number;           // ✅ إضافة
+  long?: number; 
   latitude?: number;
   longitude?: number;
   address_1?: string;
@@ -155,7 +157,7 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
     <div className="space-y-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-black flex items-center gap-2">
-          <MapPin className="w-5 h-5 text-red-600" />
+          <MapPin className="w-5 h-5 text-secondary" />
           تحديد عنوان
         </h2>
         <CustomButton onClick={() => setShowAdd(true)} className="cursor-pointer pb-[20px] border-none outline-none flex items-center gap-2 ">
@@ -170,7 +172,7 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
         {addresses.map(addr => (
           <div
             key={addr.id}
-            className={`relative w-full bg-white rounded-xl p-3 shadow-sm border transition-all duration-150 cursor-pointer min-h-[80px] ${selectedId === addr.id ? 'border-red-600' : 'border-gray-200'}`}
+            className={`relative w-full bg-white rounded-xl p-3 shadow-sm border transition-all duration-150 cursor-pointer min-h-[80px] ${selectedId === addr.id ? 'border-secondary' : 'border-gray-200'}`}
             onClick={() => { onSelect(addr); }}
           >
             {/* صف أعلى البطاقة: label يسار و Default يمين */}
@@ -194,7 +196,7 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
               <div className="flex flex-col gap-0.5 flex-1">
                 <div className="text-black font-semibold text-base leading-tight flex items-center gap-2">
                   {selectedId === addr.id && (
-                    <MapPin className="w-4 h-4 text-red-600" />
+                    <MapPin className="w-4 h-4 text-secondary" />
                   )}
                   {addr.name || `${addr.first_name || ''} ${addr.last_name || ''}`.trim() || '-'}
                 </div>
@@ -207,7 +209,7 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
                   type="radio"
                   checked={selectedId === addr.id}
                   onChange={() => { onSelect(addr); }}
-                  className="w-4 h-4 rounded-full border-2 border-red-600 focus:ring-2 focus:ring-red-400 pointer-events-none appearance-none bg-white checked:bg-red-600 checked:border-red-600 transition-all duration-150 mt-1"
+                  className="w-4 h-4 rounded-full border-2 border-secondary focus:ring-2 focus:ring-red-400 pointer-events-none appearance-none bg-white checked:bg-secondary checked:border-secondary transition-all duration-150 mt-1"
                   tabIndex={-1}
                 />
               </div>
@@ -216,85 +218,137 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
         ))}
       </div>
       {/* إضافة عنوان جديد */}
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          {/* overlay */}
-          <div className="absolute inset-0 bg-black/40" onClick={() => { setShowAdd(false); setLabel(''); setNewLocation(null); setError(''); setLocationCheckMsg(''); setPhone(''); setFirstName(''); setLastName(''); setEmail(''); }} />
-          {/* modal */}
-          <div className="relative bg-white rounded-xl p-6 shadow-lg md:max-w-[60%] w-full z-50 max-h-[90vh] overflow-y-auto">
-            <button
-              className="absolute top-3 right-3 text-gray-400 hover:text-red-500 text-3xl font-bold w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
-              onClick={() => { setShowAdd(false); setLabel(''); setNewLocation(null); setError(''); setLocationCheckMsg(''); setPhone(''); setFirstName(''); setLastName(''); setEmail(''); }}
-              aria-label="Close"
-            >
-              ×
-            </button>
-            <h3 className="font-semibold mb-2 text-black text-center text-2xl font-bold mb-5">Add New Address</h3>
-            <LocationStep onLocationSet={handleLocationSet} initialLocation={undefined} isChecking={locationCheckLoading} forceOutOfCoverageModal={forceOutOfCoverageModal} onCloseOutOfCoverageModal={onCloseOutOfCoverageModal} />
-            {locationCheckMsg && (
-              <div
-                className={`mt-2 text-sm ${
-                  locationCheckMsg.includes('✔️')
-                    ? 'text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2'
-                    : 'text-red-600'
-                }`}
-              >
-                {locationCheckMsg}
-              </div>
-            )}
-            <div className="flex gap-2 mb-2 items-center my-7">
-              <div className="flex-1">
-                <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-red-600" />
-                  Label
-                </label>
-                <Input value={label} onChange={e => setLabel(e.target.value)} placeholder="e.g. Home, Work, Family..." className="text-black" />
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-red-600" />
-                  Phone
-                </label>
-                <PhoneInput
-                  value={phone}
-                  onChange={setPhone}
-                  placeholder="Phone number"
-                  required
-                />
-              </div>
-            </div>
-            <div className="flex gap-2 mb-2 items-center">
-              <div className="flex-1">
-                <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
-                  <User className="w-4 h-4 text-red-600" />
-                  First Name
-                </label>
-                <Input value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="First Name" className="text-black" />
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
-                  <User className="w-4 h-4 text-red-600" />
-                  Last Name
-                </label>
-                <Input value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Last Name" className="text-black" />
-              </div>
-            </div>
-            <div className="mb-2">
-              <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
-                <Mail className="w-4 h-4 text-red-600" />
-                Email
-              </label>
-              <Input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" className="text-black" />
-            </div>
-
-            {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
-            <div className="flex gap-2 mt-3">
-              <Button onClick={handleSave} disabled={!label || !newLocation || !phone || !firstName || !lastName || !email || saving} className="bg-red-600 text-white">Save Address</Button>
-              <Button variant="outline" onClick={() => { setShowAdd(false); setLabel(''); setNewLocation(null); setError(''); setLocationCheckMsg(''); setPhone(''); setFirstName(''); setLastName(''); setEmail(''); }}>Cancel</Button>
-            </div>
-          </div>
+{showAdd && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center">
+    {/* overlay */}
+    <div className="absolute inset-0 bg-black/40" onClick={() => { setShowAdd(false); setLabel(''); setNewLocation(null); setError(''); setLocationCheckMsg(''); setPhone(''); setFirstName(''); setLastName(''); setEmail(''); }} />
+    {/* modal */}
+    <div className="relative bg-white rounded-xl p-6 shadow-lg md:max-w-[60%] w-full z-50 max-h-[90vh] overflow-y-auto">
+      <button
+        className="absolute top-3 right-3 text-gray-400 hover:text-red-500 text-3xl font-bold w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+        onClick={() => { setShowAdd(false); setLabel(''); setNewLocation(null); setError(''); setLocationCheckMsg(''); setPhone(''); setFirstName(''); setLastName(''); setEmail(''); }}
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <h3 className="font-semibold mb-2 text-black text-center text-2xl font-bold mb-5">اضف عنوان جديد</h3>
+      
+      {/* ✅ الخريطة تظهر دائماً */}
+      <LocationStep 
+        onLocationSet={handleLocationSet} 
+        initialLocation={undefined} 
+        isChecking={locationCheckLoading} 
+        forceOutOfCoverageModal={forceOutOfCoverageModal} 
+        onCloseOutOfCoverageModal={onCloseOutOfCoverageModal} 
+      />
+      
+      {locationCheckMsg && (
+        <div
+          className={`mt-2 text-sm ${
+            locationCheckMsg.includes('✔️')
+              ? 'text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2'
+              : 'text-secondary bg-red-50 border border-red-200 rounded px-3 py-2'
+          }`}
+        >
+          {locationCheckMsg}
         </div>
       )}
+
+      {/* ✅ الفورم يظهر فقط لما newLocation يكون موجود والموقع صحيح */}
+      {newLocation && locationCheckMsg.includes('✔️') && (
+        <>
+          <div className="flex gap-2 mb-2 items-center my-7">
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
+                <Tag className="w-4 h-4 text-secondary" />
+                Label
+              </label>
+              <Input value={label} onChange={e => setLabel(e.target.value)} placeholder="e.g. Home, Work, Family..." className="text-black" />
+            </div>
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
+                <Phone className="w-4 h-4 text-secondary" />
+                Phone
+              </label>
+              <PhoneInput
+                value={phone}
+                onChange={setPhone}
+                placeholder="Phone number"
+                required
+              />
+            </div>
+          </div>
+          
+          <div className="flex gap-2 mb-2 items-center">
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
+                <User className="w-4 h-4 text-secondary" />
+                First Name
+              </label>
+              <Input value={firstName} onChange={e => setFirstName(e.target.value)} placeholder="First Name" className="text-black" />
+            </div>
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
+                <User className="w-4 h-4 text-secondary" />
+                Last Name
+              </label>
+              <Input value={lastName} onChange={e => setLastName(e.target.value)} placeholder="Last Name" className="text-black" />
+            </div>
+          </div>
+          
+          <div className="mb-2">
+            <label className="block text-sm font-medium mb-1 text-black flex items-center gap-2">
+              <Mail className="w-4 h-4 text-secondary" />
+              Email
+            </label>
+            <Input value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" className="text-black" />
+          </div>
+
+          {error && <div className="text-red-500 text-sm mt-2">{error}</div>}
+          
+          <div className="flex gap-2 mt-3">
+            <Button 
+              onClick={handleSave} 
+              disabled={!label || !newLocation || !phone || !firstName || !lastName || !email || saving} 
+              className="bg-secondary text-white"
+            >
+              {saving ? 'Saving...' : 'Save Address'}
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={() => { 
+                setShowAdd(false); 
+                setLabel(''); 
+                setNewLocation(null); 
+                setError(''); 
+                setLocationCheckMsg(''); 
+                setPhone(''); 
+                setFirstName(''); 
+                setLastName(''); 
+                setEmail(''); 
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </>
+      )}
+
+      {/* ✅ رسالة توضيحية لو الموقع مش صحيح أو مختارش موقع */}
+      {!newLocation && !locationCheckLoading && (
+        <div className="mt-4 text-center text-gray-600 bg-blue-50 border border-blue-200 rounded px-4 py-3">
+          📍 Please select a location on the map to continue
+        </div>
+      )}
+      
+      {newLocation && !locationCheckMsg.includes('✔️') && locationCheckMsg && (
+        <div className="mt-4 text-center text-secondary bg-red-50 border border-red-200 rounded px-4 py-3">
+          ❌ This location is outside our service area. Please select another location.
+        </div>
+      )}
+    </div>
+  </div>
+)}
     </div>
   );
 } 

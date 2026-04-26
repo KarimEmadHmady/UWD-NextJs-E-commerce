@@ -8,6 +8,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: #121f48;
+  --color-secondary: #66c7c7;
+  --color-offwhite: #e8e8e8;
   --font-sans: var(--font-cairo);
   --font-mono: var(--font-geist-mono);
 }
@@ -70,18 +73,18 @@ body {
 
 ::selection {
   background: #fff;
-  color: #bf3a30; 
+  color: #73cdca; 
 }
 ::-webkit-scrollbar {
   width: 10px;
   background: #f3f4f6; 
 }
 ::-webkit-scrollbar-thumb {
-  background: #bf3a30;
+  background: #73cdca;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6c100a; 
+  background: #4f8f8d; 
 }
 
 /* flag map in find location */

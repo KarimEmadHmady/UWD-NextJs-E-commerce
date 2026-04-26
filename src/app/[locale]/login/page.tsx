@@ -92,14 +92,14 @@ export default function LoginPage() {
                     className="pl-10"
                   />
                 </div>
-                <Link href="#" className="text-sm text-red-600 hover:underline text-right block">
+                <Link href="#" className="text-sm text-secondary hover:underline text-right block">
                   {isArabic ? 'هل نسيت كلمة المرور؟' : 'Forgot password?'}
                 </Link>
               </div>
               {registrationError && (
-                <div className="text-red-600 text-sm text-center font-bold">{registrationError}</div>
+                <div className="text-secondary text-sm text-center font-bold">{registrationError}</div>
               )}
-              <Button type="submit" className="w-full bg-red-600 hover:bg-red-700 py-3" disabled={registrationLoading}>
+              <Button type="submit" className="w-full bg-secondary hover:bg-primary py-3" disabled={registrationLoading}>
                 {registrationLoading ? (
                   <>
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
@@ -116,7 +116,7 @@ export default function LoginPage() {
           </CardContent>
           <CardFooter className="flex justify-center text-sm text-gray-600">
             {isArabic ? 'ليس لديك حساب؟' : "Don't have an account?"}{" "}
-            <Link href={`/${locale}/register`} className="text-red-600 hover:underline ml-1">
+            <Link href={`/${locale}/register`} className="text-secondary hover:underline ml-1">
               {isArabic ? 'إنشاء حساب' : 'Sign Up'}
             </Link>
           </CardFooter>

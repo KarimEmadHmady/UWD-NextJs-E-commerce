@@ -29,13 +29,22 @@ export const registerUserAsync = createAsyncThunk(
     phone_number: string;
     city: string;
     states: string;
-    lat: number;
-    long: number;
-    address: string;
+    lat?: number;
+    long?: number;
+    address?: string;
+    address_1?: string;
   }, { rejectWithValue }) => {
     try {
-      const response = await registerUser(userData);
-      
+      // ✅ نضيف قيم افتراضية مضمونة
+      const safeUserData = {
+        ...userData,
+        lat: userData.lat ?? 0,
+        long: userData.long ?? 0,
+        address: userData.address ?? '',
+      };
+
+      const response = await registerUser(safeUserData);
+
       if (response.success) {
         return response;
       } else {
@@ -46,6 +55,7 @@ export const registerUserAsync = createAsyncThunk(
     }
   }
 );
+
 
 export const loginUserAsync = createAsyncThunk(
   'auth/loginUser',

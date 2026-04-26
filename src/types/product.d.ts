@@ -39,6 +39,7 @@ export interface CartProduct {
   stock: number;
   brand: string;
   tags: string[];
+  quantity?: number;
 }
 
 // Legacy interface for backward compatibility

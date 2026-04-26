@@ -142,7 +142,7 @@ export default function SideCart({ isOpen, onClose }: SideCartProps) {
                 clear();
               }}
               variant="outline"
-              className="w-full mt-3 bg-transparent text-red-600 border-red-200 hover:text-red-700 cursor-pointer"
+              className="w-full mt-3 bg-transparent text-secondary border-red-200 hover:text-red-700 cursor-pointer"
             >
                تفريغ السلة 
             </Button>

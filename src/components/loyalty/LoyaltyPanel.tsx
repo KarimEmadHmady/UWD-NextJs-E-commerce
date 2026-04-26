@@ -32,7 +32,7 @@ const loyaltyTiers: LoyaltyTier[] = [
   { name: "عضو برونزي", minPoints: 0, color: "text-amber-600", icon: <Star className="w-4 h-4" />, benefits: ["0.5 نقطة لكل جنيه يتم إنفاقه", "خصم في عيد الميلاد"] },
   { name: "عضو فضي", minPoints: 500, color: "text-gray-500", icon: <Gift className="w-4 h-4" />, benefits: ["0.5 نقطة لكل جنيه يتم إنفاقه", "شحن مجاني للطلبات فوق 500 جنيه", "أولوية في العروض"] },
   { name: "عضو ذهبي", minPoints: 1500, color: "text-yellow-500", icon: <Crown className="w-4 h-4" />, benefits: ["1 نقطة لكل جنيه يتم إنفاقه", "شحن مجاني لكل الطلبات", "منتجات حصرية", "دعم أولوية"] },
-  { name: "عضو بلاتيني", minPoints: 3000, color: "text-red-600", icon: <Trophy className="w-4 h-4" />, benefits: ["1.5 نقطة لكل جنيه يتم إنفاقه", "شحن سريع مجاني", "مساعد تسوق شخصي", "دعوات لفعاليات VIP"] },
+  { name: "عضو بلاتيني", minPoints: 3000, color: "text-secondary", icon: <Trophy className="w-4 h-4" />, benefits: ["1.5 نقطة لكل جنيه يتم إنفاقه", "شحن سريع مجاني", "مساعد تسوق شخصي", "دعوات لفعاليات VIP"] },
   { name: "عضو ماسي", minPoints: 5000, color: "text-red-700", icon: <Crown className="w-4 h-4" />, benefits: ["2 نقطة لكل جنيه يتم إنفاقه", "خدمة عملاء مخصصة", "إطلاقات حصرية"] },
 ]
 
@@ -143,7 +143,7 @@ export function LoyaltyPanel({
           <ul className="space-y-1">
             {currentTier.benefits.slice(0, 2).map((benefit, index) => (
               <li key={index} className="text-sm text-gray-600 flex items-center gap-2">
-                <div className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+                <div className="w-1.5 h-1.5 bg-secondary rounded-full" />
                 {benefit}
               </li>
             ))}
@@ -165,7 +165,7 @@ export function LoyaltyPanel({
                 </div>
                 <p className="text-sm text-gray-600 mb-3">{reward.description}</p>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-red-600">{reward.pointsCost} نقطة</span>
+                  <span className="text-sm font-medium text-secondary">{reward.pointsCost} نقطة</span>
                   {showRedeemButtons && (
                     !already ? (
                       <Button
@@ -173,7 +173,7 @@ export function LoyaltyPanel({
                         variant={canRedeem(reward) ? "default" : "outline"}
                         disabled={!canRedeem(reward)}
                         onClick={() => handleRedeem(reward)}
-                        className={canRedeem(reward) ? "bg-red-600 hover:bg-red-700" : ""}
+                        className={canRedeem(reward) ? "bg-secondary hover:bg-primary" : ""}
                       >
                         استبدال
                       </Button>

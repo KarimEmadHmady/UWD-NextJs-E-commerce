@@ -26,7 +26,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body>
+          <body className="overflow-x-hidden">
         <ReduxProvider>
           <GlobalLoadingOverlay />
           <NotificationContainer />

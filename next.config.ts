@@ -6,9 +6,10 @@ const nextConfig: NextConfig = {
   images: {
     domains: [
       "images.unsplash.com",
-      "eljokerstores.com",
+      "eljokerstores.com", 
       "vlegko.ru",
       "backend.roxy-shawerma.com",
+      "*.roxy-shawerma.com",
     ],
   },
 };

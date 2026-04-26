@@ -123,7 +123,7 @@ export default function ProductListItem({ product }: ProductListItemProps) {
                 </div>
                 <Button
                   size="sm"
-                  className="bg-red-600 hover:bg-red-700 cursor-pointer"
+                  className="bg-secondary hover:bg-primary cursor-pointer"
                   onClick={() => {
                     handleAddToCart();
                     setIsQuickViewOpen(false);
@@ -163,7 +163,7 @@ export default function ProductListItem({ product }: ProductListItemProps) {
           <div className="absolute top-2 left-2 flex flex-col gap-1">
             {product.isNew && <Badge className="bg-green-500 text-white text-xs">New</Badge>}
             {product.isSale && product.discount && (
-              <Badge className="bg-red-500 text-white text-xs">-{product.discount}%</Badge>)}
+              <Badge className="bg-secondary text-white text-xs">-{product.discount}%</Badge>)}
           </div>
         </div>
 
@@ -212,12 +212,12 @@ export default function ProductListItem({ product }: ProductListItemProps) {
                 <span className="hidden md:inline">Quick View</span>
               </Button>
               {product.inStock ? (
-                <Button size="sm" className="bg-red-600 hover:bg-red-700 cursor-pointer flex items-center justify-center" onClick={handleAddToCart}>
+                <Button size="sm" className="bg-secondary hover:bg-primary cursor-pointer flex items-center justify-center" onClick={handleAddToCart}>
                   <ShoppingCart className="w-5 h-5 md:mr-1" />
                   <span className="hidden md:inline">Add to Cart</span>
                 </Button>
               ) : (
-                <Button disabled size="sm" className="bg-gray-100 text-red-600 cursor-pointer">
+                <Button disabled size="sm" className="bg-gray-100 text-secondary cursor-pointer">
                   Out of Stock
                 </Button>
               )}

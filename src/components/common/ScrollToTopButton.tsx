@@ -38,7 +38,7 @@ export default function ScrollToTopButton() {
     >
       {/* سهم لأعلى فوق الصورة */}
       <div 
-        className="absolute inset-0 flex items-center justify-center"
+        className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-full"
         style={{ zIndex: 1 }}
       >
         <svg 

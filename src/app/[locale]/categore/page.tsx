@@ -65,7 +65,7 @@ export default function Categore() {
           <div className="bg-white dark:text-gray-100">
             <div className="container mx-auto px-4 py-16 lg:px-8 lg:py-32 xl:max-w-7xl">
               <div className="text-center">
-                <h2 className="text-2xl font-bold text-red-600 mb-4">Error Loading Categories</h2>
+                <h2 className="text-2xl font-bold text-secondary mb-4">Error Loading Categories</h2>
                 <p className="text-gray-600">Failed to load categories. Please try again later.</p>
               </div>
             </div>
@@ -117,7 +117,7 @@ export default function Categore() {
                 )}
                 <div className="absolute inset-0 bg-black/25 transition ease-out group-hover:bg-black/0" />
                 <div className="absolute inset-0 flex items-center justify-center p-4">
-                  <div className="rounded-3xl bg-white/95 px-4 py-3 text-sm font-semibold tracking-wide uppercase transition ease-out group-hover:bg-red-600 group-hover:text-white dark:border-gray-800 dark:bg-gray-900/90">
+                  <div className="rounded-3xl bg-white/95 px-4 py-3 text-sm font-semibold tracking-wide uppercase transition ease-out group-hover:bg-secondary group-hover:text-white dark:border-gray-800 dark:bg-gray-900/90">
                     {cat.name}
                   </div>
                 </div>

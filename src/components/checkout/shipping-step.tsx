@@ -47,7 +47,7 @@ export default function ShippingStep({ onShippingSelect }: ShippingStepProps) {
       description: "Faster delivery service",
       price: 15.99,
       estimatedDays: "2-3 business days",
-      icon: <Clock className="w-5 h-5 text-red-600" />,
+      icon: <Clock className="w-5 h-5 text-secondary" />,
     },
     {
       id: "overnight",

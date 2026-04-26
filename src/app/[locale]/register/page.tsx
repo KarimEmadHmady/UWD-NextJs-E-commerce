@@ -130,11 +130,11 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!location) {
-      notify('error', 'Please select your location first!');
-      setShowLocationModal(true);
-      return;
-    }
+    // if (!location) {
+    //   notify('error', 'Please select your location first!');
+    //   setShowLocationModal(true);
+    //   return;
+    // }
     if (password !== confirmPassword) {
       notify('error', 'Passwords do not match!');
       return;
@@ -142,15 +142,15 @@ export default function RegisterPage() {
     
     try {
       // Check location again before registration
-      const locationResult = await checkLocation(location);
+      // const locationResult = await checkLocation(location);
       
   
       
-      if (locationResult.meta.requestStatus !== 'fulfilled') {
-        // The error will be handled by the useEffect that monitors locationCheckError
-        setShowLocationModal(true);
-        return;
-      }
+      // if (locationResult.meta.requestStatus !== 'fulfilled') {
+      //   // The error will be handled by the useEffect that monitors locationCheckError
+      //   setShowLocationModal(true);
+      //   return;
+      // }
       
       // Register user
       const registrationResult = await registerUser({
@@ -160,10 +160,10 @@ export default function RegisterPage() {
         phone_number: phoneNumber,
         city,
         states,
-        lat: location.latitude,
-        long: location.longitude,
-        address: location.address,
-        address_1: location.address // أضف هذا
+        // lat: location.latitude,
+        // long: location.longitude,
+        // address: location.address,
+        // address_1: location.address // أضف هذا
       });
       
       
@@ -178,7 +178,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Location Modal */}
-      <AnimatePresence>
+      {/* <AnimatePresence>
         {showLocationModal && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
@@ -212,7 +212,7 @@ export default function RegisterPage() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence> */}
       <main className="flex-1 flex items-center justify-center py-12 px-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
@@ -322,13 +322,12 @@ export default function RegisterPage() {
                   />
                 </div>
               </div>
-              {location && (
+{/*               {location && (
                 <div className="bg-red-50 rounded-lg p-3 mb-2 text-xs text-gray-700">
                   <b>{isArabic ? 'الموقع:' : 'Location:'}</b> {location.address} <br />
-                  {/* <span>{isArabic ? 'دقة' : 'Lat'}: {location.latitude?.toFixed(5)}, {isArabic ? 'خط طول' : 'Lng'}: {location.longitude?.toFixed(5)}</span> */}
                 </div>
-              )}
-              <Button type="submit" className="w-full bg-red-600 hover:bg-red-700 py-3" disabled={registrationLoading}>
+              )} */}
+              <Button type="submit" className="w-full bg-secondary hover:bg-primary py-3" disabled={registrationLoading}>
                 {registrationLoading ? (
                   <>
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
@@ -345,7 +344,7 @@ export default function RegisterPage() {
           </CardContent>
           <CardFooter className="flex justify-center text-sm text-gray-600">
             {isArabic ? 'لديك حساب بالفعل؟' : 'Already have an account?'}{" "}
-            <Link href={`/${locale}/login`} className="text-red-600 hover:underline ml-1">
+            <Link href={`/${locale}/login`} className="text-secondary hover:underline ml-1">
               {isArabic ? 'تسجيل الدخول' : 'Login'}
             </Link>
           </CardFooter>

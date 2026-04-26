@@ -120,7 +120,7 @@ export default function CategoryPage(props: { params: Promise<{ category: string
       <div className="min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="text-center">
-            <h2 className="text-2xl font-bold text-red-600 mb-4">Error Loading Category</h2>
+            <h2 className="text-2xl font-bold text-secondary mb-4">Error Loading Category</h2>
             <p className="text-gray-600">Failed to load category. Please try again later.</p>
           </div>
         </div>

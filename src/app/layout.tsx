@@ -31,8 +31,8 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "شاورما روكسي - Shawarma Roxy",
-  description: "أشهى أنواع الشاورما والوجبات السريعة من روكسي",
+  title: "CINNABON - سينابون",
+  description: "سينابون يقدم لكم أشهى لفائف القرفة والحلويات المخبوزة الطازجة بجودة عالمية وطعم لا يُنسى.",
 };
 
 export default function RootLayout({
@@ -42,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${cairo.variable} antialiased font-cairo`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${cairo.variable} antialiased font-cairo overflow-x-hidden`}>
         <QueryProvider>
           <ReduxProvider>
             <GlobalLoadingOverlay />
