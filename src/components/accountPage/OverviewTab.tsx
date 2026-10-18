@@ -69,28 +69,54 @@ export default function OverviewTab({
             <CardTitle>{isArabic ? 'الطلبات الأخيرة' : 'Recent Orders'}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {orders.slice(0, 3).map((order: any) => (
-                <div
-                  key={order.id}
-                  className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
-                >
-                  <div>
-                    <p className="font-semibold text-gray-900">{order.id}</p>
-                    <p className="text-sm text-gray-600">
-                      {order.createdAt ? new Date(order.createdAt).toLocaleDateString() : 'N/A'}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      {isArabic ? `${order.items.length} منتج` : `${order.items.length} items`}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
-                    <p className="font-semibold text-gray-900 mt-1">EGP {order.total.toFixed(2)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            {(!orders || orders.length === 0) ? (
+              <p className="text-gray-500 text-xs py-6 text-center">
+                {isArabic ? 'لا توجد طلبات سابقة بعد' : 'No recent orders yet'}
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {orders.slice(0, 3).map((order: any) => {
+                  const itemsCount = order.items_count !== undefined ? order.items_count : (order.items || []).length;
+                  const totalNum = typeof order.total === 'number' ? order.total : (parseFloat(order.total) || 0);
+                  const dateStr = order.created_at || order.createdAt || order.date_created || '';
+                  return (
+                    <div
+                      key={order.id}
+                      className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-secondary/30 transition-colors"
+                    >
+                      <div>
+                        <p className="font-bold text-gray-900 text-sm">
+                          {isArabic ? `طلب #${order.id}` : `Order #${order.id}`}
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {(() => {
+                            if (!dateStr) return 'N/A';
+                            try {
+                              const formatted = dateStr.includes('T') ? dateStr : dateStr.replace(' ', 'T');
+                              const d = new Date(formatted);
+                              return isNaN(d.getTime()) ? dateStr : d.toLocaleDateString(isArabic ? 'ar-EG' : 'en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                              });
+                            } catch {
+                              return dateStr;
+                            }
+                          })()}
+                        </p>
+                        <p className="text-xs text-gray-600 mt-0.5">
+                          {isArabic ? `${itemsCount} ${itemsCount === 1 ? 'منتج' : 'منتجات'}` : `${itemsCount} items`}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <Badge className={`${getStatusColor(order.status)} text-[10px]`}>{order.status}</Badge>
+                        <p className="font-bold text-gray-900 mt-1 text-sm">EGP {totalNum.toFixed(2)}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             <Button
               variant="outline"
               className="w-full mt-4 bg-transparent cursor-pointer"

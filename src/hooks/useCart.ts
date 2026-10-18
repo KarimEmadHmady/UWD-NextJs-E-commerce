@@ -303,6 +303,15 @@ export const useCart = () => {
         count: summary?.items_count || validItems.length, 
         total: (summary?.total || 0).toString()
       }));
+    } else if (serverCart?.data && Array.isArray(serverCart.data.items) && serverCart.data.items.length === 0) {
+      // The server confirmed the cart is empty! Sync Redux & localStorage to empty.
+      dispatch(setCartError(null));
+      dispatch(syncCartFromServer([]));
+      dispatch(setServerCartData({ count: 0, total: '0' }));
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('cart_items');
+        localStorage.setItem('cart_items', '[]');
+      }
     } else if (serverCart) {
       // الطلب رجع بنجاح لكن الكارت فاضية على السيرفر — امسح أي error قديم
       dispatch(setCartError(null));
@@ -385,10 +394,26 @@ export const useCart = () => {
   const clear = useCallback(async () => {
     try {
       await (await import('@/services/cartService')).clearCartApi();
-    } catch {}
+    } catch (e) {
+      console.warn('clearCartApi error:', e);
+    }
     dispatch(clearCart());
     dispatch(setServerCartData({ count: 0, total: '0' }));
-  }, [dispatch]);
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('cart_items');
+      localStorage.setItem('cart_items', '[]');
+    }
+    queryClient.setQueryData(['cart'], {
+      success: true,
+      message: 'Cart cleared',
+      data: {
+        summary: { items_count: 0, subtotal: 0, discount_total: 0, tax_total: 0, shipping_total: 0, total: 0, currency: 'EGP' },
+        items: [],
+        coupons: [],
+      },
+    });
+    queryClient.invalidateQueries({ queryKey: ['cart'] });
+  }, [dispatch, queryClient]);
 
   const toggle = useCallback(() => {
     dispatch(toggleCart());

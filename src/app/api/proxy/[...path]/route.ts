@@ -33,6 +33,9 @@ async function handleProxy(req: NextRequest, context: { params: Promise<{ path: 
     });
 
     const resBody = await backendRes.text();
+    if (subPath.includes('orders') || subPath.includes('order')) {
+      console.log(`📦 [Proxy Orders Response]: status=${backendRes.status}`, resBody);
+    }
     const responseHeaders = new Headers();
 
     // Copy backend response headers (content-type, etc.)

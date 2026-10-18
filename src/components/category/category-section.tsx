@@ -108,7 +108,7 @@ export default function CategorySection({ categories, loading, error }: Category
   }
 
   return (
-    <div className="w-full  border-b border-gray-100"       
+    <div className="w-full border-b border-gray-100 overflow-hidden"       
     style={{
       backgroundImage: `url('/box newspaper.jpg')`,
       backgroundSize: 'cover',

@@ -58,6 +58,11 @@
 }
 
 
+html {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
 body {
   /* الخلفية الأساسية - صورة متكررة */
   background: url('/background.jpg') repeat;
@@ -68,7 +73,9 @@ body {
   color: var(--foreground);
   font-family: var(--font-cairo), Arial, Helvetica, sans-serif;
   /* font-family: 'BOVEN2', Arial, Helvetica, sans-serif; */
-  height: 100vh;
+  min-height: 100vh;
+  overflow-x: hidden;
+  max-width: 100vw;
 }
 
 ::selection {

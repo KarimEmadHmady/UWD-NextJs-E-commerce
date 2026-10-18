@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/common/card/card";
-import { Input } from "../common/input/input";
-import { PhoneInput } from "../common/input/phone-input";
 import { Button } from "../common/Button/Button";
-import { Truck, Store, Utensils, User as UserIcon, CheckCircle } from "lucide-react";
+import { Truck, Store, Utensils, User as UserIcon, CheckCircle, Phone, Mail, ShieldCheck } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 interface CustomerInfoStepProps {
   onCustomerInfoSet: (info: any, shippingMethod: string) => void;
@@ -14,67 +13,121 @@ interface CustomerInfoStepProps {
   onShippingSelected?: (method: string) => void;
 }
 
-export default function CustomerInfoStep({ onCustomerInfoSet, initialInfo, initialShippingMethod, continueLabel, onShippingSelected }: CustomerInfoStepProps) {
+export default function CustomerInfoStep({
+  onCustomerInfoSet,
+  initialInfo,
+  initialShippingMethod,
+  continueLabel,
+  onShippingSelected,
+}: CustomerInfoStepProps) {
   const locale = useLocale();
   const isArabic = locale === 'ar';
-  const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    street: '',
-    city: '',
-    region: '',
-    notes: '',
-  });
+  const { user } = useAuth();
+
   const [shippingMethod, setShippingMethod] = useState('');
   const [formError, setFormError] = useState('');
 
-  // عند mount أو تغيير initialInfo/initialShippingMethod، املأ state
   useEffect(() => {
-    if (initialInfo) setForm(initialInfo);
     if (initialShippingMethod) setShippingMethod(initialShippingMethod);
-  }, [initialInfo, initialShippingMethod]);
+  }, [initialShippingMethod]);
 
-  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.id]: e.target.value });
-  };
+  const customerName =
+    initialInfo?.name ||
+    user?.name ||
+    user?.username ||
+    (user ? `${(user as any).first_name || ''} ${(user as any).last_name || ''}`.trim() : '') ||
+    (isArabic ? 'عميل' : 'Customer');
 
-  const handlePhoneChange = (value: string) => {
-    setForm({ ...form, phone: value });
-  };
+  const customerPhone =
+    initialInfo?.phone ||
+    user?.phone_number ||
+    (user as any)?.phone ||
+    '';
+
+  const customerEmail =
+    initialInfo?.email ||
+    user?.email ||
+    '';
 
   const handleSubmit = () => {
-    if (!form.name.trim()) {
-      setFormError(isArabic ? 'الاسم مطلوب' : 'Name is required');
-      return;
-    }
-    if (!form.phone || form.phone.length !== 11 || !form.phone.startsWith('01')) {
-      setFormError(isArabic ? 'رقم الهاتف يجب أن يكون 11 رقم ويبدأ بـ 01' : 'Phone must be 11 digits starting with 01');
-      return;
-    }
-    const isPickup = shippingMethod === 'Pickup in Store' || shippingMethod === 'Dine in';
-    if (!isPickup && (!form.street.trim() || !form.city.trim() || !form.region.trim())) {
-      setFormError(isArabic ? 'الشارع، المدينة، والمنطقة مطلوبة' : 'Street, City, and Region are required');
-      return;
-    }
     if (!shippingMethod) {
-      setFormError(isArabic ? 'يرجى اختيار طريقة الشحن' : 'Please select a shipping method');
+      setFormError(isArabic ? 'يرجى اختيار طريقة الشحن / الاستلام' : 'Please select a fulfillment method');
       return;
     }
     setFormError('');
-    // Notify parent about the chosen shipping method so it can run side-effects (e.g., branch modal)
+
     if (onShippingSelected) onShippingSelected(shippingMethod);
-    onCustomerInfoSet(form, shippingMethod);
+
+    const customerData = {
+      name: customerName,
+      phone: customerPhone,
+      email: customerEmail,
+      street: initialInfo?.street || user?.address || '',
+      city: initialInfo?.city || user?.city || '',
+      region: initialInfo?.region || user?.states || '',
+      notes: initialInfo?.notes || '',
+    };
+
+    onCustomerInfoSet(customerData, shippingMethod);
   };
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">{isArabic ? 'معلومات العميل والشحن' : 'Customer Information & Shipping'}</h2>
-        <p className="text-gray-600">{isArabic ? 'أدخل بياناتك واختر طريقة الشحن' : 'Enter your details and choose a shipping method'}</p>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">
+          {isArabic ? 'طريقة الاستلام' : 'Fulfillment Method & Account Info'}
+        </h2>
+        <p className="text-gray-600">
+          {isArabic ? 'اختر طريقة استلام طلبك للمتابعة' : 'Choose how you want to receive your order'}
+        </p>
       </div>
 
+      {/* Account Info Card (Read-only from User Login) */}
+      {/* <Card className="border border-gray-200 shadow-xs bg-gray-50/50">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base flex items-center justify-between">
+            <span className="flex items-center gap-2 text-gray-900 font-bold">
+              <UserIcon className="w-5 h-5 text-secondary" />
+              {isArabic ? 'بيانات الحساب المسجل' : 'Account Details'}
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              {isArabic ? 'تم تسجيل الدخول' : 'Logged In'}
+            </span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700">
+            <div className="flex items-center gap-2.5 bg-white p-3 rounded-lg border border-gray-100 shadow-2xs">
+              <UserIcon className="w-4 h-4 text-gray-400 shrink-0" />
+              <div>
+                <span className="block text-xs text-gray-400">{isArabic ? 'الاسم' : 'Name'}</span>
+                <span className="font-semibold text-gray-900">{customerName}</span>
+              </div>
+            </div>
+            {customerPhone ? (
+              <div className="flex items-center gap-2.5 bg-white p-3 rounded-lg border border-gray-100 shadow-2xs">
+                <Phone className="w-4 h-4 text-gray-400 shrink-0" />
+                <div>
+                  <span className="block text-xs text-gray-400">{isArabic ? 'رقم الهاتف' : 'Phone'}</span>
+                  <span className="font-semibold text-gray-900" dir="ltr">{customerPhone}</span>
+                </div>
+              </div>
+            ) : null}
+            {customerEmail ? (
+              <div className="flex items-center gap-2.5 bg-white p-3 rounded-lg border border-gray-100 shadow-2xs sm:col-span-2">
+                <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                <div>
+                  <span className="block text-xs text-gray-400">{isArabic ? 'البريد الإلكتروني' : 'Email'}</span>
+                  <span className="font-semibold text-gray-900">{customerEmail}</span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </CardContent>
+      </Card> */}
 
-
+      {/* Fulfillment / Shipping Method Card */}
       <Card>
         <CardHeader>
           <CardTitle>
@@ -155,32 +208,6 @@ export default function CustomerInfoStep({ onCustomerInfoSet, initialInfo, initi
         </CardContent>
       </Card>
 
-            <Card>
-        <CardHeader>
-          <CardTitle>
-            <span className="flex items-center gap-2">
-              <UserIcon className="w-5 h-5 text-secondary" />
-              {isArabic ? 'معلومات العميل' : 'Customer Info'}
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <Input id="name" placeholder={isArabic ? 'الاسم بالكامل' : 'Full Name'} value={form.name} onChange={handleFormChange} required />
-            <PhoneInput
-              value={form.phone}
-              onChange={handlePhoneChange}
-              placeholder={isArabic ? 'رقم الهاتف' : 'Phone Number'}
-              required
-            />
-            <Input id="street" placeholder={isArabic ? 'الشارع' : 'Street'} value={form.street} onChange={handleFormChange} required={shippingMethod !== 'Pickup in Store' && shippingMethod !== 'Dine in'} />
-            <Input id="city" placeholder={isArabic ? 'المدينة' : 'City'} value={form.city} onChange={handleFormChange} required={shippingMethod !== 'Pickup in Store' && shippingMethod !== 'Dine in'} />
-            <Input id="region" placeholder={isArabic ? 'المنطقة' : 'Region'} value={form.region} onChange={handleFormChange} required={shippingMethod !== 'Pickup in Store' && shippingMethod !== 'Dine in'} />
-            <Input id="notes" placeholder={isArabic ? 'ملاحظات (اختياري)' : 'Notes (optional)'} value={form.notes} onChange={handleFormChange} />
-          </div>
-        </CardContent>
-      </Card>
-
       {formError && <div className="text-red-500 text-sm font-medium">{formError}</div>}
       <Button onClick={handleSubmit} className="w-full bg-secondary hover:bg-primary py-3">
         <span className="flex items-center justify-center gap-2 w-full font-semibold">
@@ -190,5 +217,4 @@ export default function CustomerInfoStep({ onCustomerInfoSet, initialInfo, initi
       </Button>
     </div>
   );
-} 
-
+}

@@ -92,6 +92,8 @@ const cartSlice = createSlice({
       state.tax = 0;
       state.shipping = 0;
       state.total = 0;
+      state.serverCartCount = 0;
+      state.serverCartTotal = '0';
     },
     toggleCart: (state) => {
       state.isOpen = !state.isOpen;

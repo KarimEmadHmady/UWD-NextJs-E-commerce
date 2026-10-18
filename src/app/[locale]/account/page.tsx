@@ -69,12 +69,6 @@ export default function AccountPage() {
     dispatch(setActiveUser(String(uid)))
   }, [dispatch, userRedux])
 
-  const { orders } = useOrders()
-  const { items: wishlistItems, removeItem: removeWishlistItem } = useWishlist()
-  const { addItem: addCartItem, toggle: toggleCart, addCustomItem } = useCart()
-  const { notify } = useNotifications()
-  const { checkLocation, locationCheckLoading, logout } = useAuth()
-
   const [token, setToken] = useState<string>(() => {
     return typeof window !== "undefined" ? localStorage.getItem("token") || "" : ""
   })
@@ -87,6 +81,12 @@ export default function AccountPage() {
       }
     }
   }, [token])
+
+  const { orders, loading: ordersLoading, pagination: ordersPagination } = useOrders(token)
+  const { items: wishlistItems, removeItem: removeWishlistItem } = useWishlist()
+  const { addItem: addCartItem, toggle: toggleCart, addCustomItem } = useCart()
+  const { notify } = useNotifications()
+  const { checkLocation, locationCheckLoading, logout } = useAuth()
 
   const { addresses: backendAddresses, loading: addressesLoading, refetch } = useUserAddresses(token)
   const allAddresses = backendAddresses || []
@@ -202,10 +202,11 @@ export default function AccountPage() {
             <TabsContent value="orders" className="mt-6">
               <OrdersTab
                 orders={orders}
+                pagination={ordersPagination}
+                loading={ordersLoading}
                 isArabic={isArabic}
                 getStatusColor={getStatusColor}
                 handleCancelOrder={handleCancelOrder}
-                handleReorder={handleReorder}
               />
             </TabsContent>
 

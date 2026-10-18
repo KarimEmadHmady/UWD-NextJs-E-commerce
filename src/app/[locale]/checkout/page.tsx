@@ -17,6 +17,7 @@ import AddressStep    from '@/components/checkoutpage/AddressStep'
 import PaymentStep    from '@/components/checkoutpage/PaymentStep'
 import ReviewStep     from '@/components/checkoutpage/ReviewStep'
 import BranchModal    from '@/components/checkoutpage/BranchModal'
+import OrderPlacingOverlay from '@/components/checkout/OrderPlacingOverlay'
 
 export default function CheckoutPage() {
   const dispatch = useDispatch()
@@ -25,7 +26,7 @@ export default function CheckoutPage() {
   // ── step definitions (kept here so icons stay with the UI layer) ───────────
   const steps = [
     { number: 1, title: ctx.isArabic ? 'تسجيل الدخول'              : 'Login',                  icon: UserCheck,   completed: ctx.isAuthenticated },
-    { number: 2, title: ctx.isArabic ? 'معلومات و الشحن'      : 'Customer Info & Shipping',icon: Truck,       completed: ctx.currentStep > 2 && !!ctx.customerInfo && !!ctx.shippingMethod },
+    { number: 2, title: ctx.isArabic ? 'معلومات'      : ' Shipping',icon: Truck,       completed: ctx.currentStep > 2 && !!ctx.customerInfo && !!ctx.shippingMethod },
     { number: 3, title: ctx.isArabic ? 'الموقع'                     : 'Location',               icon: MapPin,      completed: ctx.currentStep > 3 && !!ctx.location && ctx.isAddressConfirmed },
     { number: 4, title: ctx.isArabic ? 'الدفع'                      : 'Payment',                icon: CreditCard,  completed: ctx.currentStep > 4 && !!ctx.paymentMethod },
     { number: 5, title: ctx.isArabic ? 'مراجعة الطلب'               : 'Review',                 icon: CheckCircle, completed: ctx.currentStep > 4 && !!ctx.paymentMethod },
@@ -223,15 +224,7 @@ export default function CheckoutPage() {
 
       {/* ── Placing order overlay ─────────────────────────────────────────── */}
       {ctx.isPlacingOrder && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-[9999]">
-          <div className="bg-white p-8 rounded-lg shadow-lg flex flex-col items-center">
-            <svg className="animate-spin h-8 w-8 text-secondary mb-4" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-            </svg>
-            <span className="text-red-700 font-semibold">Placing your order...</span>
-          </div>
-        </div>
+        <OrderPlacingOverlay isArabic={ctx.isArabic} />
       )}
 
       <RevealOnScroll>

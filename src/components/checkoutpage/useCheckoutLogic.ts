@@ -14,7 +14,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useDispatch, useSelector as useReduxSelector } from 'react-redux'
 
 import { setShippingMethod, setPaymentMethod, setReview } from '@/redux/features/checkout/checkoutSlice'
-import { clearCart } from '@/redux/features/cart/cartSlice'
+import { clearCart, setServerCartData } from '@/redux/features/cart/cartSlice'
 import {
   addPoints,
   attachOrderIdToCurrentRedeemed,
@@ -31,7 +31,7 @@ import { useAddress } from '@/hooks/useAddress'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useUserAddresses } from '@/hooks/useUserAddresses'
 import { processCheckout } from '@/services/checkoutService'
-import { getCartItemsApi, syncItemsToCartApi } from '@/services/cartService'
+import { getCartItemsApi, syncItemsToCartApi, clearCartApi } from '@/services/cartService'
 import type { CheckoutPayload } from '@/types/checkout'
 
 import type { LocationData } from '@/types'
@@ -74,7 +74,7 @@ export function useCheckoutLogic() {
 
   // ── store slices ────────────────────────────────────────────────────────────
   const { address, shippingMethod, paymentMethod, review } = useCheckout()
-  const { items: cartItems } = useCart()
+  const { items: cartItems, clear: clearCartHandler } = useCart()
   const redeemedRewards = useReduxSelector(selectSessionRedeemedRewards)
   const currentPoints   = useReduxSelector(selectLoyaltyPoints)
   const authUser        = useReduxSelector(selectAuthUser)
@@ -516,7 +516,21 @@ export function useCheckoutLogic() {
         dispatch(attachOrderIdToCurrentRedeemed(createdOrder.id))
       } catch { /* ignore */ }
 
+      // Clear cart everywhere: server API, Redux, localStorage, and React Query cache
+      try {
+        await clearCartHandler()
+      } catch (e) {
+        console.warn('Error clearing cart via useCart:', e)
+      }
+      try {
+        await clearCartApi()
+      } catch {}
       dispatch(clearCart())
+      dispatch(setServerCartData({ count: 0, total: '0' }))
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem('cart_items')
+        localStorage.setItem('cart_items', '[]')
+      }
 
       notify('success', isArabic ? 'تم تأكيد طلبك بنجاح' : 'Order placed successfully')
 

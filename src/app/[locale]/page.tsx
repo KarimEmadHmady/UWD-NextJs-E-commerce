@@ -104,12 +104,12 @@ const HeroSlider = ({ isArabic, locale, onOrderClick }: HeroSliderProps) => {
   const next = () => goTo((current + 1) % SLIDES.length);
 
   return (
-    <div className="relative overflow-hidden">
-      <img className="absolute -top-4 -left-4 z-10 pointer-events-none max-w-[200px]"
+    <div className="relative overflow-hidden w-full max-w-full">
+      <img className="absolute -top-4 -left-4 z-10 pointer-events-none max-w-[120px] sm:max-w-[200px]"
         src="https://cdn.rareblocks.xyz/collection/celebration/images/features/1/wavey-lines.svg"
         alt="" aria-hidden="true" />
       <section
-        className="relative overflow-hidden bg-black h-[48vh] sm:h-[70vh] m-6 rounded-[30px] overflow-x-hidden"
+        className="relative overflow-hidden bg-black h-[48vh] sm:h-[70vh] mx-3 my-4 sm:m-6 rounded-2xl sm:rounded-[30px]"
         aria-label={isArabic ? 'display images' : 'Image slideshow'}
       >
 
@@ -269,7 +269,7 @@ export default function HomePage() {
   const viewMode: 'grid' | 'list' = 'grid';
 
   return (
-    <>
+    <div className="w-full max-w-full overflow-x-hidden">
       {/* ── Hero ── */}
       <RevealOnScroll alwaysAnimate>
         <HeroSlider
@@ -290,14 +290,13 @@ export default function HomePage() {
 
       {/* ── Featured Products ── */}
       <div
+        className="relative w-full max-w-full overflow-hidden"
         style={{
           backgroundImage: "url('/low-poly-grid-haikei.svg')",
           backgroundSize: 'cover',
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center',
           minHeight: '600px',
-          width: '100%',
-          position: 'relative',
         }}
       >
         <img src="/star-yellow.png" width={50} height={50} alt="" aria-hidden="true"
@@ -318,9 +317,9 @@ export default function HomePage() {
           </RevealOnScroll>
 
           <RevealOnScroll delay={0.5}>
-            <div className="p-4 relative">
+            <div className="p-2 sm:p-4 relative overflow-hidden sm:overflow-visible">
               <img src="/Star_Green.png" width={50} height={50} alt="" aria-hidden="true"
-                className="absolute top-[-90px] left-[-40px] w-35 h-35 opacity-70 rotate-45 z-10 pointer-events-none" />
+                className="absolute top-[-90px] left-[-40px] w-35 h-35 opacity-70 rotate-45 z-10 pointer-events-none hidden sm:block" />
 
               {isLoading && <ProductSkeleton />}
 
@@ -382,7 +381,7 @@ export default function HomePage() {
       <WobbleCardDemo />
 
       {/* ── Slogan ── */}
-      <section className="py-10 bg-gray-50 sm:py-16 lg:py-24">
+      <section className="py-10 bg-gray-50 sm:py-16 lg:py-24 overflow-hidden">
         <RevealOnScroll delay={0.3}>
           <div className="max-w-5xl px-4 mx-auto sm:px-6 lg:px-8">
             <div className="grid items-center grid-cols-1 gap-y-6 md:grid-cols-2 md:gap-x-20">
@@ -399,30 +398,30 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="relative pl-20 pr-6 sm:pl-6 md:px-0">
-                <div className="relative w-full max-w-xs mt-4 mb-10 ml-auto">
-                  <img className="ml-auto" src="/r78 .jpg" alt="سينابون" />
-                  <img className="absolute -top-4 -left-12 z-10 "
+              <div className="relative px-4 sm:px-6 md:px-0">
+                <div className="relative w-full max-w-xs mt-4 mb-10 mx-auto md:ml-auto">
+                  <img className="mx-auto md:ml-auto rounded-2xl shadow-md" src="/r78 .jpg" alt="سينابون" />
+                  <img className="absolute -top-4 -left-6 md:-left-12 z-10 pointer-events-none max-w-[120px] sm:max-w-none"
                     src="https://cdn.rareblocks.xyz/collection/celebration/images/features/1/wavey-lines.svg"
                     alt="" aria-hidden="true" />
-                  <div className="absolute -bottom-10 -left-16">
+                  <div className="absolute -bottom-8 -left-4 sm:-bottom-10 sm:-left-12">
                     <div
-                      className="relative overflow-hidden flex items-center justify-center"
+                      className="relative overflow-hidden flex items-center justify-center rounded-2xl shadow-lg"
                       style={{
                         backgroundImage: "url('/Star_Green.png')",
                         backgroundSize: 'cover',
                         backgroundPosition: 'center',
-                        height: '188px',
-                        width: '200px',
+                        height: '150px',
+                        width: '160px',
                         maxWidth: '100%',
                       }}
                     >
                       <div className="absolute inset-0 bg-black/30" />
-                      <div className="relative px-8 py-10 z-10 flex flex-col items-center justify-center">
-                        <span className="block text-3xl font-bold text-white lg:text-2xl text-center">
+                      <div className="relative px-6 py-8 z-10 flex flex-col items-center justify-center">
+                        <span className="block text-2xl font-bold text-white text-center">
                           100%
                         </span>
-                        <span className="block mt-2 text-base leading-tight text-white text-center">
+                        <span className="block mt-1 text-sm leading-tight text-white text-center">
                           {isArabic ? <> طازج ولذيذ<br />كل يوم </> : <> Fresh & Delicious<br />Every Day </>}
                         </span>
                       </div>
@@ -459,6 +458,6 @@ export default function HomePage() {
           </div>
         </RevealOnScroll>
       </section>
-    </>
+    </div>
   );
 }
