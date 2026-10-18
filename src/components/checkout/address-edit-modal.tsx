@@ -29,9 +29,10 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
   const defaultCoords = { latitude: 30.0444, longitude: 31.2357, address: "Cairo, Egypt" };
   const lat = Number(address.lat ?? address.latitude);
   const lng = Number(address.long ?? address.longitude);
-  const hasValidLatLng = !isNaN(lat) && !isNaN(lng);
+  const hasValidLatLng = !isNaN(lat) && !isNaN(lng) && (lat !== 0 || lng !== 0);
+  const addressText = address.address || address.address_1 || address.street || '';
   const initialLoc = hasValidLatLng
-    ? { latitude: lat, longitude: lng, address: address.address_1 || address.street || '' }
+    ? { latitude: lat, longitude: lng, address: addressText }
     : defaultCoords;
   const [mapLoc, setMapLoc] = useState(initialLoc);
   // عند تهيئة الفورم، إذا لم يوجد first_name/last_name لكن يوجد name، قسم name تلقائياً
@@ -39,16 +40,19 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
   const initialFirstName = address.first_name || nameParts[0] || '';
   const initialLastName = address.last_name || nameParts.slice(1).join(' ') || '';
   const [form, setForm] = useState({
-    name: address.name || '',
+    name: address.name || `${initialFirstName} ${initialLastName}`.trim(),
     phone: address.phone || '',
     label: address.label || '',
     city: address.city || '',
-    region: address.region || '',
+    region: address.region || address.state || '',
+    state: address.region || address.state || '',
+    region_id: address.region_id || '',
     country: address.country || 'EG',
     email: address.email || '',
     first_name: initialFirstName,
     last_name: initialLastName,
-    address_1: address.address_1 || address.street || '',
+    address_1: addressText,
+    address: addressText,
     latitude: initialLoc.latitude,
     longitude: initialLoc.longitude,
   });
@@ -98,6 +102,12 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
       });
       if (result.meta?.requestStatus === 'fulfilled') {
         setLocationCheckMsg(isArabic ? '✔️ هذا العنوان ضمن نطاق خدماتنا.' : '✔️ This address is within our service area.');
+        const checkPayload = result.payload as any;
+        const checkData = typeof checkPayload === 'object' && checkPayload !== null ? checkPayload.data : null;
+        const newRegionId = checkData?.region_id || checkData?.data?.region_id || checkData?.region?.id || checkData?.id;
+        if (newRegionId) {
+          setForm(f => ({ ...f, region_id: newRegionId }));
+        }
       } else {
         setLocationCheckMsg(isArabic ? '❌ هذا العنوان خارج نطاق خدماتنا.' : '❌ This address is outside our service area.');
         setShowOutOfCoverageModal(true);
@@ -158,6 +168,12 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
     });
     if (result.meta?.requestStatus === 'fulfilled') {
       setLocationCheckMsg(isArabic ? '✔️ هذا العنوان ضمن نطاق خدماتنا.' : '✔️ This address is within our service area.');
+      const checkPayload = result.payload as any;
+      const checkData = typeof checkPayload === 'object' && checkPayload !== null ? checkPayload.data : null;
+      const newRegionId = checkData?.region_id || checkData?.data?.region_id || checkData?.region?.id || checkData?.id;
+      if (newRegionId) {
+        setForm(f => ({ ...f, region_id: newRegionId }));
+      }
     } else {
       setLocationCheckMsg(isArabic ? '❌ هذا العنوان خارج نطاق خدماتنا.' : '❌ This address is outside our service area.');
       setShowOutOfCoverageModal(true);
@@ -172,33 +188,55 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
     setSaving(true);
     setError('');
     try {
-      const payload = {
+      const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '');
+      if (!activeToken) {
+        throw new Error(isArabic ? 'يجب تسجيل الدخول لتحديث العنوان' : 'You must be logged in to update address');
+      }
+      const fullName = `${form.first_name || ''} ${form.last_name || ''}`.trim() || form.name || form.label || 'Home';
+      const addressString = mapLoc.address || form.address_1 || '';
+      
+      const payload: any = {
         id: address.id,
-        label: form.label,
-        first_name: form.first_name,
-        last_name: form.last_name,
-        email: form.email,
-        phone: form.phone,
-        address_1: mapLoc.address,
+        label: form.label || 'Home',
+        name: fullName,
+        first_name: form.first_name || '',
+        last_name: form.last_name || '',
+        email: form.email || '',
+        phone: form.phone || '',
+        address_1: addressString,
+        address: addressString,
+        street: addressString,
         address_2: '',
-        city: form.city,
-        region: form.region,
-        country: form.country,
+        city: form.city || '',
+        region: form.region || '',
+        state: form.region || (form as any).state || '',
+        country: form.country || 'EG',
         lat: form.latitude,
         long: form.longitude,
       };
-      await updateAddressService(payload, token);
-      // إذا كان هناك name في العنوان الأصلي، حدثه ليكون دمج first_name و last_name
+
+      if (form.region_id || (address as any).region_id) {
+        payload.region_id = Number(form.region_id || (address as any).region_id);
+      }
+
+      await updateAddressService(payload, activeToken);
+
       const updated = {
         ...address,
         ...form,
-        address_1: mapLoc.address,
+        name: fullName,
+        address_1: addressString,
+        address: addressString,
+        street: addressString,
+        region: form.region || '',
+        state: form.region || '',
         latitude: form.latitude,
         longitude: form.longitude,
+        lat: form.latitude,
+        long: form.longitude,
+        region_id: payload.region_id,
       };
-      if ('name' in address) {
-        updated.name = `${form.first_name} ${form.last_name}`.trim();
-      }
+
       if (onSave) onSave(updated);
       onClose();
     } catch (e: any) {
@@ -314,8 +352,8 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
                 </Label>
                 <Input 
                   placeholder={isArabic ? "المنطقة" : "Region"} 
-                  value={form.region} 
-                  onChange={e => setForm(f => ({ ...f, region: e.target.value }))} 
+                  value={form.region || (form as any).state || ''} 
+                  onChange={e => setForm(f => ({ ...f, region: e.target.value, state: e.target.value }))} 
                 />
               </div>
             </div>

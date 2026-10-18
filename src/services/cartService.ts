@@ -2,65 +2,90 @@
 import { apiFetch } from '@/lib/api';
 import type { CartResponse, AddToCartRequest } from '@/types/cart';
 
-// حفظ الـ cart token عشان نبعته مع كل request
-const getCartToken = () => localStorage.getItem('cart_token') || '';
-const saveCartToken = (token: string) => {
-  if (token) localStorage.setItem('cart_token', token);
+// حفظ واسترجاع الـ cart token والـ auth token
+export const getCartToken = () => (typeof window !== 'undefined' ? localStorage.getItem('cart_token') || '' : '');
+export const saveCartToken = (token: string) => {
+  if (token && typeof window !== 'undefined') localStorage.setItem('cart_token', token);
 };
 
-const cartHeaders = () => ({
-  'Content-Type': 'application/json',
-});
+export const getCartApiUrl = (endpoint: string) => {
+  const cleanEndpoint = endpoint.replace(/^\/+/, '');
+  if (typeof window !== 'undefined') {
+    return `/api/proxy/${cleanEndpoint}`;
+  }
+  const base = (process.env.NEXT_PUBLIC_API_URL || 'https://backend.roxy-shawerma.com/wp-json/api/v1').replace(/\/+$/, '');
+  return `${base}/${cleanEndpoint}`;
+};
+
+export const cartHeaders = (): Record<string, string> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('token');
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    const cartToken = localStorage.getItem('cart_token');
+    if (cartToken) {
+      headers['Cart-Token'] = cartToken;
+      headers['X-Cart-Token'] = cartToken;
+    }
+  }
+  return headers;
+};
 
 export async function addToCartApi(request: AddToCartRequest): Promise<CartResponse> {
-  // Remove variation_id if undefined
   const body: any = {
-    product_id: request.product_id,
-    quantity: request.quantity,
+    product_id: Number(request.product_id),
+    quantity: request.quantity || 1,
   };
   if (request.variation_id) {
-    body.variation_id = request.variation_id;
+    body.variation_id = Number(request.variation_id);
   }
 
-  console.log('📤 Sending add to cart request:', body);
+  const url = getCartApiUrl('cart/add');
+  console.log('📤 Sending add to cart request to:', url, body);
+
   try {
-    const response = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/cart/add`, {
+    const response = await apiFetch(url, {
       method: 'POST',
       headers: cartHeaders(),
       body: JSON.stringify(body),
-      credentials: "include",
+      credentials: 'include',
+      useAuthToken: true,
     });
     console.log('📥 Add to cart response:', response);
-    if (response.data?.cart_token) saveCartToken(response.data.cart_token);
+    if (response?.data?.cart_token) saveCartToken(response.data.cart_token);
     return response;
   } catch (error: any) {
-    // If add fails, clear the cart token and retry once
-    console.log('❌ Add to cart failed, clearing token and retrying...');
+    console.log('❌ Add to cart failed, retrying...');
     console.log('❌ Error:', error);
-    localStorage.removeItem('cart_token');
-    const response = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/cart/add`, {
+    const response = await apiFetch(url, {
       method: 'POST',
       headers: cartHeaders(),
       body: JSON.stringify(body),
-      credentials: "include",
+      credentials: 'include',
+      useAuthToken: true,
     });
     console.log('📥 Retry add to cart response:', response);
-    if (response.data?.cart_token) saveCartToken(response.data.cart_token);
+    if (response?.data?.cart_token) saveCartToken(response.data.cart_token);
     return response;
   }
 }
 
 export async function getCartItemsApi(): Promise<CartResponse> {
+  const url = getCartApiUrl('cart');
   try {
-    const response = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/cart`, {
+    const response = await apiFetch(url, {
       headers: cartHeaders(),
-      credentials: "include",
+      credentials: 'include',
+      useAuthToken: true,
     });
-    console.log('📦 Cart items response:', response);
-    if (response.data?.cart_token) saveCartToken(response.data.cart_token);
+    console.log('📦 Cart items response from:', url, response);
+    if (response?.data?.cart_token) saveCartToken(response.data.cart_token);
     return response;
   } catch (error: any) {
-    // If server returns error about invalid cart items, clear the cart
     if (error.message && error.message.includes('cart_item_key or product_id required')) {
       console.warn('Server cart has invalid items, attempting to clear cart');
       try {
@@ -68,7 +93,6 @@ export async function getCartItemsApi(): Promise<CartResponse> {
       } catch (clearError) {
         console.error('Failed to clear invalid cart:', clearError);
       }
-      // Return empty cart response
       return {
         success: true,
         message: 'Cart cleared due to invalid items',
@@ -100,30 +124,60 @@ export async function updateCartItemApi(
   if (product_id) body.product_id = product_id;
   if (variation_id) body.variation_id = variation_id;
 
-  console.log('📤 Sending update request:', body);
-  const response = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/cart/update`, {
+  const url = getCartApiUrl('cart/update');
+  console.log('📤 Sending update request to:', url, body);
+  const response = await apiFetch(url, {
     method: 'PUT',
     headers: cartHeaders(),
     body: JSON.stringify(body),
-    credentials: "include",
+    credentials: 'include',
+    useAuthToken: true,
   });
   console.log('📥 Update response:', response);
+  if (response?.data?.cart_token) saveCartToken(response.data.cart_token);
   return response;
 }
 
 export async function removeFromCartApi(key: string): Promise<CartResponse> {
-  const response = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/cart/remove`, {
+  const url = getCartApiUrl('cart/remove');
+  const response = await apiFetch(url, {
     method: 'DELETE',
     headers: cartHeaders(),
     body: JSON.stringify({ cart_item_key: key }),
+    credentials: 'include',
+    useAuthToken: true,
   });
+  if (response?.data?.cart_token) saveCartToken(response.data.cart_token);
   return response;
 }
 
 export async function clearCartApi(): Promise<CartResponse> {
-  const response = await apiFetch(`${process.env.NEXT_PUBLIC_API_URL}/cart/clear`, {
+  const url = getCartApiUrl('cart/clear');
+  const response = await apiFetch(url, {
     method: 'POST',
     headers: cartHeaders(),
+    credentials: 'include',
+    useAuthToken: true,
   });
   return response;
+}
+
+/**
+ * Ensures items from the client are present in the server cart
+ */
+export async function syncItemsToCartApi(items: any[]): Promise<void> {
+  for (const item of items) {
+    const productId = item.product_id || item.id;
+    if (productId) {
+      try {
+        await addToCartApi({
+          product_id: Number(productId),
+          quantity: item.quantity || 1,
+          variation_id: item.variation_id,
+        });
+      } catch (e) {
+        console.warn(`Failed to add item ${productId} during sync:`, e);
+      }
+    }
+  }
 }

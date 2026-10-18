@@ -66,7 +66,10 @@ export default function CheckoutPage() {
             onShippingSelected={async (method) => {
               if ((method === 'Pickup in Store' || method === 'Dine in') && method !== ctx.prevShippingMethod) {
                 ctx.setSelectedBranch(null)
+                ctx.setSelectedBranchId(null)
+                ctx.setSelectedRegionId(null)
                 ctx.setSelectedBranchTime(null)
+                ctx.setShowBranchModal(true)
               }
               ctx.setPrevShippingMethod(method)
               if (method === 'Pickup in Store' || method === 'Dine in') {
@@ -141,9 +144,11 @@ export default function CheckoutPage() {
             paymentMethod={ctx.paymentMethod}
             selectedBranch={ctx.selectedBranch}
             selectedBranchTime={ctx.selectedBranchTime}
+            reservationDate={ctx.reservationDate}
             cartItems={ctx.cartItems}
             orderSummary={ctx.orderSummary}
             loyaltyDiscount={ctx.loyaltyDiscount}
+            isPlacingOrder={ctx.isPlacingOrder}
             formatPrice={ctx.formatPrice}
             formatTime12Hour={ctx.formatTime12Hour}
             onBack={() => ctx.setCurrentStep(4)}
@@ -191,13 +196,23 @@ export default function CheckoutPage() {
       {ctx.showBranchModal && (
         <BranchModal
           isArabic={ctx.isArabic}
+          fulfillmentType={ctx.shippingMethod === 'Dine in' ? 'din_in' : 'pickup'}
+          selectedRegionId={ctx.selectedRegionId}
+          selectedBranchId={ctx.selectedBranchId}
           selectedBranch={ctx.selectedBranch}
           selectedBranchTime={ctx.selectedBranchTime}
-          onBranchChange={ctx.setSelectedBranch}
-          onTimeChange={ctx.setSelectedBranchTime}
+          reservationDate={ctx.reservationDate}
+          onSelect={(data) => {
+            ctx.setSelectedRegionId(data.regionId)
+            ctx.setSelectedBranchId(data.branchId)
+            ctx.setSelectedBranch(data.branchName)
+            ctx.setReservationDate(data.reservationDate)
+            ctx.setReservationTime(data.reservationTime)
+            ctx.setSelectedBranchTime(data.reservationTime)
+            ctx.setShowBranchModal(false)
+          }}
           onConfirm={() => {
-            if (!ctx.selectedBranch || !ctx.selectedBranchTime) {
-              // notify is accessible through ctx if you export it; or inline here
+            if (!ctx.selectedBranchId || !ctx.selectedRegionId || !ctx.selectedBranchTime) {
               return
             }
             ctx.setShowBranchModal(false)

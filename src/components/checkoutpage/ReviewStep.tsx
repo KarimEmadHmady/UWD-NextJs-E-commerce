@@ -24,9 +24,11 @@ interface Props {
   paymentMethod:       string | null
   selectedBranch:      string | null
   selectedBranchTime:  string | null
+  reservationDate?:    string | null
   cartItems:           any[]
   orderSummary:        OrderSummary
   loyaltyDiscount:     number
+  isPlacingOrder?:     boolean
   formatPrice:         (n: number) => string
   formatTime12Hour:    (s: string) => string
   onBack:              () => void
@@ -36,8 +38,8 @@ interface Props {
 export default function ReviewStep({
   isArabic, customerInfo, location,
   shippingMethod, paymentMethod,
-  selectedBranch, selectedBranchTime,
-  cartItems, orderSummary, loyaltyDiscount,
+  selectedBranch, selectedBranchTime, reservationDate,
+  cartItems, orderSummary, loyaltyDiscount, isPlacingOrder,
   formatPrice, formatTime12Hour,
   onBack, onPlaceOrder,
 }: Props) {
@@ -109,6 +111,12 @@ export default function ReviewStep({
                   <li className="flex items-center gap-2">
                     <Store className="w-3 h-3 text-gray-500" />
                     <b>{isArabic ? 'الفرع:' : 'Branch:'}</b> {selectedBranch}
+                  </li>
+                )}
+                {isPickup && reservationDate && (
+                  <li className="flex items-center gap-2">
+                    <Clock className="w-3 h-3 text-gray-500" />
+                    <b>{isArabic ? 'تاريخ الحجز:' : 'Date:'}</b> {reservationDate}
                   </li>
                 )}
                 {isPickup && selectedBranchTime && (
@@ -183,11 +191,13 @@ export default function ReviewStep({
 
             {/* ── Actions ───────────────────────────────────────────── */}
             <div className="flex justify-between mt-4 gap-4 pb-[20px]">
-              <CustomButton onClick={onBack} className="px-8">
+              <CustomButton onClick={onBack} disabled={isPlacingOrder} className="px-8">
                 {isArabic ? 'رجوع' : 'Back'}
               </CustomButton>
-              <CustomButton onClick={onPlaceOrder} className="text-white px-8">
-                {isArabic ? 'إتمام الطلب' : 'Place Order'}
+              <CustomButton onClick={onPlaceOrder} disabled={isPlacingOrder} className="text-white px-8">
+                {isPlacingOrder 
+                  ? (isArabic ? 'جاري إتمام الطلب...' : 'Placing Order...') 
+                  : (isArabic ? 'إتمام الطلب' : 'Place Order')}
               </CustomButton>
             </div>
           </CardContent>

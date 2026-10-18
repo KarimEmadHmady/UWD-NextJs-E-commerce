@@ -1,0 +1,2859 @@
+{
+  "info": {
+    "_postman_id": "c01a55a3-db81-46f4-b660-20f8f946ee14",
+    "name": "UWD WooCommerce Full API",
+    "description": "Complete REST API documentation for UWD WooCommerce Full API plugin. Requires WooCommerce and Polylang plugins. All authenticated endpoints need JWT token in Authorization header as 'Bearer {{token}}'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "46544011",
+    "_collection_link": "https://go.postman.co/collection/46544011-c01a55a3-db81-46f4-b660-20f8f946ee14?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Reset Password",
+      "item": [
+        {
+          "name": "Forget Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"phone\": \"01234567890\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/forgot-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Reset OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"phone\": \"01234567890\",\r\n    \"otp\": \"904687\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/verify-reset-otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "verify-reset-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"phone\": \"01234567890\",\r\n    \"reset_token\": \"QOI0OrZG8ZVLyw0sA10Tv0Hz62eoQZUe\",\r\n    \"new_password\": \"NewPassword123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/reset-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/products?page=1&limit=10&orderby=price&order=ASC",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "search",
+                  "value": "keyword",
+                  "disabled": true
+                },
+                {
+                  "key": "min_price",
+                  "value": "10",
+                  "disabled": true
+                },
+                {
+                  "key": "max_price",
+                  "value": "100",
+                  "disabled": true
+                },
+                {
+                  "key": "orderby",
+                  "value": "price"
+                },
+                {
+                  "key": "order",
+                  "value": "ASC"
+                }
+              ]
+            },
+            "description": "Get paginated list of products with optional filters."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/product/250",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "product",
+                "250"
+              ]
+            },
+            "description": "Get detailed information about a specific product by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/products/categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "products",
+                "categories"
+              ]
+            },
+            "description": "Get all product categories."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Products by Category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/products/category/64",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "products",
+                "category",
+                "64"
+              ]
+            },
+            "description": "Get products in a specific category."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Product Variation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 123,\n  \"attributes\": {\n    \"color\": \"red\",\n    \"size\": \"M\"\n  },\n  \"price\": \"29.99\",\n  \"sku\": \"VAR-123-RED-M\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/product/add-variation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "product",
+                "add-variation"
+              ]
+            },
+            "description": "Add a new variation to a variable product. Requires admin authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product Variation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variation_id\": 456\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/product/delete-variation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "product",
+                "delete-variation"
+              ]
+            },
+            "description": "Delete a product variation. Requires admin authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "New Request",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Get User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account"
+              ]
+            },
+            "description": "Get current user profile information."
+          },
+          "response": []
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"Updated\",\n  \"last_name\": \"Name\",\n  \"city\": \"Alex\",\n  \"state\": \"Cairo Governorate\",\n  \"address\": \"22 Mohamd Ali St\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/update/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "update",
+                ""
+              ]
+            },
+            "description": "Update user profile information."
+          },
+          "response": []
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"old_password\": \"password123\",\n  \"new_password\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "password"
+              ]
+            },
+            "description": "Change user password."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload Avatar",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": "/C:/Users/Ahmed-Dev/Downloads/pexels-josh-hild-1270765-3573383.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/avatar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "avatar"
+              ]
+            },
+            "description": "Upload user profile avatar image."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "logout"
+              ]
+            },
+            "description": "Logout user."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirm\": \"DELETE_MY_ACCOUNT\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "delete"
+              ]
+            },
+            "description": "Permanently delete user account. Requires confirmation."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Phone Number By (OTP)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"phone_number\": \"01004824341\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/request-contact-change",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "request-contact-change"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Update Phone Number By (OTP)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"otp\": \"132468\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/verify-contact-change",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "verify-contact-change"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Account (OTP)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/request-delete-account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "request-delete-account"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Delete Account (OTP)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"otp\": \"765346\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/account/delete-account",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "account",
+                "delete-account"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Add to Cart",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 250,\n  \"quantity\": 1\n//   \"variation_id\": 456\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart/add",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart",
+                "add"
+              ]
+            },
+            "description": "Add product to cart. variation_id optional for variable products."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Cart",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart"
+              ]
+            },
+            "description": "Get current cart contents."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Cart",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cart_item_key\": \"577ef1154f3240ad5b9b413aa7346a1e\",\n  \"quantity\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart/update",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart",
+                "update"
+              ]
+            },
+            "description": "Update cart item quantity."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove from Cart",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cart_item_key\": \"577ef1154f3240ad5b9b413aa7346a1e\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart/remove",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart",
+                "remove"
+              ]
+            },
+            "description": "Remove item from cart by cart_item_key."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove by Variation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 123,\n  \"variation_id\": 456\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart/remove-by-variation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart",
+                "remove-by-variation"
+              ]
+            },
+            "description": "Remove specific variation from cart."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove by Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": 235\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart/remove-by-product",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart",
+                "remove-by-product"
+              ]
+            },
+            "description": "Remove all instances of a product from cart."
+          },
+          "response": []
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/cart/clear",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "cart",
+                "clear"
+              ]
+            },
+            "description": "Clear entire cart."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Coupon",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"coupon_code\": \"XGHFXPEJ\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/checkout/coupon/check",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "checkout",
+                "coupon",
+                "check"
+              ]
+            },
+            "description": "Check if coupon code is valid."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Addresses",
+      "item": [
+        {
+          "name": "Get User Addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/user/addresses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "user",
+                "addresses"
+              ]
+            },
+            "description": "Get all user saved addresses."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Address",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"label\": \"Home\",\n    \"name\": \"Ali Mo\",\n    \"first_name\": \"Ahmed\",\n    \"last_name\": \"Doe\",\n    \"address_1\": \"125 Main St\",\n    \"city\": \"Cairo\",\n    \"country\": \"EG\",\n    \"region_id\": 7,\n    \"lat\": 0,\n    \"long\": 31.26864799230794,\n    \"phone\": \"+20132654789\",\n    \"is_default\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/create/address",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "create",
+                "address"
+              ]
+            },
+            "description": "Create a new address for the user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Address",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/user/address/id/123",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "user",
+                "address",
+                "id",
+                "123"
+              ]
+            },
+            "description": "Get a specific address by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Address",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Updated\",\n  \"address_1\": \"456 New St\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/user/address/update/123",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "user",
+                "address",
+                "update",
+                "123"
+              ]
+            },
+            "description": "Update an existing address."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Default Address",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1388\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/user/address/set/default/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "user",
+                "address",
+                "set",
+                "default",
+                ""
+              ]
+            },
+            "description": "Set an address as the default."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Address",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 123\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/user/address/delete/123",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "user",
+                "address",
+                "delete",
+                "123"
+              ]
+            },
+            "description": "Delete a saved address."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Delivery",
+      "item": [
+        {
+          "name": "Get Governorates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/delivery/governorates",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "delivery",
+                "governorates"
+              ]
+            },
+            "description": "Get available governorates with delivery fees."
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Delivery Fee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"governorate_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/delivery/calculate",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "delivery",
+                "calculate"
+              ]
+            },
+            "description": "Calculate delivery fee for selected governorate."
+          },
+          "response": []
+        },
+        {
+          "name": "Apply Delivery Fee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"governorate_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/delivery/apply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "delivery",
+                "apply"
+              ]
+            },
+            "description": "Apply delivery fee to cart."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar",
+                "description": "Language: ar or en"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"first_name\": \"Ahmed\",\n    \"last_name\": \"Elnady\",\n    \"phone_number\": \"01012345678\",\n    \"password\": \"123456\",\n    \"city\": \"Cairo\",\n    \"state\": \"Cairo\",\n    \"address\": \"Nasr City\",\n    \"lat\": 30.0444,\n    \"long\": 31.2357\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Register a new user account. Returns JWT token on success."
+          },
+          "response": []
+        },
+        {
+          "name": "Login User by Username",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"01012345678\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login user by username and get JWT token. Save the token to {{token}} variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Login User by Phone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"01234567899\",\n  \"password\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login user by phone number and get JWT token. Save the token to {{token}} variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Login User by Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"test@example.com\",\n  \"password\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login user by email and get JWT token. Save the token to {{token}} variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"01234567899\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/send/otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "send",
+                "otp"
+              ]
+            },
+            "description": "Send OTP to phone number for verification."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+1234567890\",\n  \"otp\": \"419420\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/verify/otp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "verify",
+                "otp"
+              ]
+            },
+            "description": "Verify OTP code sent to phone."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "Refresh JWT token before expiration."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Logout user and clear session."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Checkout",
+      "item": [
+        {
+          "name": "Process Checkout (Delivery)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"fulfillment_type\": \"delivery\",\n    \"address_id\": 1391,\n    \"payment_method\": \"cod\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "checkout"
+              ]
+            },
+            "description": "Process checkout and create order."
+          },
+          "response": []
+        },
+        {
+          "name": "Process Checkout (Din In)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"fulfillment_type\": \"din_in\",\n    \"region_id\": 79,\n    \"branch_id\": 315,\n    \"reservation_date\": \"2026-08-20\",\n    \"reservation_time\": \"19:00\",\n    \"payment_method\": \"cod\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "checkout"
+              ]
+            },
+            "description": "Process checkout and create order."
+          },
+          "response": []
+        },
+        {
+          "name": "Proccess Checkout (PickUp)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"fulfillment_type\": \"pickup\",\r\n    \"region_id\": 79,\r\n    \"branch_id\": 315,\r\n    \"reservation_date\": \"2026-08-20\",\r\n    \"reservation_time\": \"19:00\",\r\n    \"payment_method\": \"cod\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Get User Orders",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/orders?status=cancelled",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "completed",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "processing",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "cancelled"
+                }
+              ]
+            },
+            "description": "Get user's order history."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/order/331",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "order",
+                "331"
+              ]
+            },
+            "description": "Get detailed information about a specific order."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order Timeline",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/orders/349/timeline",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "orders",
+                "349",
+                "timeline"
+              ]
+            },
+            "description": "Get order status timeline."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order Statuses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/orders/statuses",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "orders",
+                "statuses"
+              ]
+            },
+            "description": "Get all available order statuses."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Orders by Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/orders/status/processing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "orders",
+                "status",
+                "processing"
+              ]
+            },
+            "description": "Get orders filtered by status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/orders/349/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "orders",
+                "349",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin Orders",
+      "item": [
+        {
+          "name": "Get All Admin Orders (Basic)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ]
+            },
+            "description": "Get all orders with default pagination (20 per page). Admin only - requires manage_woocommerce_orders capability."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Admin Orders with Pagination",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders?page=1&limit=50",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "50",
+                  "description": "Orders per page (default: 20)"
+                }
+              ]
+            },
+            "description": "Get admin orders with custom pagination settings."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Admin Orders by Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders?status=completed",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "completed",
+                  "description": "Filter by order status: pending, processing, on-hold, completed, cancelled, refunded, failed"
+                }
+              ]
+            },
+            "description": "Get orders filtered by specific status."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Admin Orders by Order Number",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders?search=1234",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "1234",
+                  "description": "Search by order number, customer email, or customer name"
+                }
+              ]
+            },
+            "description": "Search orders by order number, email, or customer name."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Admin Orders by Customer Email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders?search=customer@example.com",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "customer@example.com"
+                }
+              ]
+            },
+            "description": "Search orders by customer email address."
+          },
+          "response": []
+        },
+        {
+          "name": "Sort Admin Orders by Total",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders?orderby=total&order=DESC",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "orderby",
+                  "value": "total",
+                  "description": "Sort field: date, total, or id (default: date)"
+                },
+                {
+                  "key": "order",
+                  "value": "DESC",
+                  "description": "Sort order: ASC or DESC (default: DESC)"
+                }
+              ]
+            },
+            "description": "Get orders sorted by total amount in descending order."
+          },
+          "response": []
+        },
+        {
+          "name": "Advanced Admin Orders Query",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/custom-api/v1/admin/orders?status=completed&orderby=total&order=DESC&page=1&limit=30&search=test",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "custom-api",
+                "v1",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "completed"
+                },
+                {
+                  "key": "orderby",
+                  "value": "total"
+                },
+                {
+                  "key": "order",
+                  "value": "DESC"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "30"
+                },
+                {
+                  "key": "search",
+                  "value": "test"
+                }
+              ]
+            },
+            "description": "Advanced query combining status filter, search, sorting, and pagination."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Loyalty",
+      "item": [
+        {
+          "name": "Get Loyalty Points",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/loyalty/points",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "loyalty",
+                "points"
+              ]
+            },
+            "description": "Get user's current loyalty points balance."
+          },
+          "response": []
+        },
+        {
+          "name": "Redeem Loyalty Points",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"points\": 100\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/loyalty/redeem",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "loyalty",
+                "redeem"
+              ]
+            },
+            "description": "Redeem loyalty points for discount."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Location",
+      "item": [
+        {
+          "name": "Check Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 30.124317329092555,\n  \"long\": 31.438777189863545\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/check/locaion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "check",
+                "locaion"
+              ]
+            },
+            "description": "Check if coordinates are within service regions."
+          },
+          "response": []
+        },
+        {
+          "name": "Check Branch",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"lat\": \"30.012730155295937\",\r\n    \"long\": \"31.494806087173977\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/check/branch/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "check",
+                "branch",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "30.016120938562278",
+                  "disabled": true
+                },
+                {
+                  "key": "long",
+                  "value": "31.497805578086705",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "Add To Favorites",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"product_id\": 235\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/favorites/add",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "favorites",
+                "add"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Favorites",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/favorites",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "favorites"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove From Favorites",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"product_id\": 235\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/favorites/remove/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "favorites",
+                "remove",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Areas & Branches",
+      "item": [
+        {
+          "name": "Get All Areas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/areas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "areas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Branches By Area ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wp-json/api/v1/areas/77/branches/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "wp-json",
+                "api",
+                "v1",
+                "areas",
+                "77",
+                "branches",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:10005"
+    },
+    {
+      "key": "token",
+      "secret": true
+    }
+  ]
+}

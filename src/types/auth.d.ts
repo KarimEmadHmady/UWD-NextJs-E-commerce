@@ -26,5 +26,16 @@ export interface AuthResponse {
   user?: User;
   token?: string;
 }
+export interface LocationData {
+  latitude: number;
+  longitude: number;
+  address: string;
+}
+
+export interface LocationCheckResponse {
+  success: boolean;
+  message: string;
+  data?: any;
+}
 
 export type { User } from './user';

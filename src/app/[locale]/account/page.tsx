@@ -75,7 +75,19 @@ export default function AccountPage() {
   const { notify } = useNotifications()
   const { checkLocation, locationCheckLoading, logout } = useAuth()
 
-  const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : ""
+  const [token, setToken] = useState<string>(() => {
+    return typeof window !== "undefined" ? localStorage.getItem("token") || "" : ""
+  })
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("token") || ""
+      if (stored && stored !== token) {
+        setToken(stored)
+      }
+    }
+  }, [token])
+
   const { addresses: backendAddresses, loading: addressesLoading, refetch } = useUserAddresses(token)
   const allAddresses = backendAddresses || []
   const { profile } = useProfile(token)

@@ -30,6 +30,9 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAddress } from '@/hooks/useAddress'
 import { useNotifications } from '@/hooks/useNotifications'
 import { useUserAddresses } from '@/hooks/useUserAddresses'
+import { processCheckout } from '@/services/checkoutService'
+import { getCartItemsApi, syncItemsToCartApi } from '@/services/cartService'
+import type { CheckoutPayload } from '@/types/checkout'
 
 import type { LocationData } from '@/types'
 
@@ -107,6 +110,10 @@ export function useCheckoutLogic() {
   const [branchInfo, setBranchInfo]               = useState<{ name?: string; id?: string } | null>(null)
   const [showBranchModal, setShowBranchModal]     = useState(false)
   const [selectedBranch, setSelectedBranch]       = useState<string | null>(null)
+  const [selectedBranchId, setSelectedBranchId]   = useState<number | null>(null)
+  const [selectedRegionId, setSelectedRegionId]   = useState<number | null>(null)
+  const [reservationDate, setReservationDate]     = useState<string>(() => new Date().toISOString().split('T')[0])
+  const [reservationTime, setReservationTime]     = useState<string>('19:00')
   const [selectedBranchTime, setSelectedBranchTime] = useState<string | null>(null)
   const [prevShippingMethod, setPrevShippingMethod] = useState<string | null>(null)
   const [cardDetails, setCardDetails]             = useState({ number: '', expiry: '', cvv: '' })
@@ -114,6 +121,7 @@ export function useCheckoutLogic() {
 
   const notificationShownRef = useRef(false)
   const timeInputRef         = useRef<HTMLInputElement>(null)
+  const isPlacingOrderRef    = useRef(false)
 
   // ── set active loyalty user ─────────────────────────────────────────────────
   useEffect(() => {
@@ -215,7 +223,7 @@ export function useCheckoutLogic() {
   }, [currentStep, mappedAddresses.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── derived: order summary ──────────────────────────────────────────────────
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0)
+  const subtotal = cartItems.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0)
   const tax      = subtotal * 0.08
 
   const loyaltyDiscount = redeemedRewards
@@ -307,9 +315,9 @@ export function useCheckoutLogic() {
 
     const isPickup = shipping === 'Pickup in Store' || shipping === 'Dine in'
     if (isPickup) {
-      if (!selectedBranch || !selectedBranchTime) {
+      if (!selectedBranchId || !selectedRegionId || !selectedBranchTime) {
         notify('error', isArabic
-          ? 'يرجى اختيار الفرع والوقت المناسب قبل المتابعة'
+          ? 'يرجى اختيار الفرع وموعد الحضور قبل المتابعة'
           : 'Please select a branch and preferred time before continuing')
         setShowBranchModal(true)
         return
@@ -375,42 +383,157 @@ export function useCheckoutLogic() {
     setCurrentStep(4)
   }
 
-  const handlePlaceOrder = (_reviewData: any) => {
-    setIsPlacingOrder(true)
-    const newOrderId = Date.now().toString()
-
-    const order = {
-      id:             newOrderId,
-      userId:         user?.id || 'guest',
-      items:          cartItems,
-      total:          orderSummary.total,
-      shippingMethod,
-      paymentMethod,
-      address:        location?.address || '',
-      status:         'processing',
-      createdAt:      new Date().toISOString(),
-      subtotal:       orderSummary.subtotal,
-      shipping:       orderSummary.shipping,
-      tax:            orderSummary.tax,
-      redeemedRewards: redeemedRewards.map(r => ({ ...r, orderId: newOrderId })),
-      branch:         selectedBranch  || undefined,
-      preferredTime:  selectedBranchTime || undefined,
+  const handlePlaceOrder = async (_reviewData: any) => {
+    if (isPlacingOrderRef.current || isPlacingOrder) {
+      console.warn('Order is already being placed, ignoring duplicate invocation');
+      return;
     }
 
-    try { dispatch(attachOrderIdToCurrentRedeemed(order.id)) } catch { /* ignore */ }
-    createOrder(order)
-    dispatch(setReview(_reviewData))
+    const currentToken = token || (typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '')
+    if (!currentToken) {
+      notify('error', isArabic ? 'يرجى تسجيل الدخول أولاً' : 'Please log in first')
+      setCurrentStep(1)
+      return
+    }
 
-    // Award loyalty points
+    const isPickup = shippingMethod === 'Pickup in Store' || shippingMethod === 'Pickup'
+    const isDineIn = shippingMethod === 'Dine in'
+
+    let payload: CheckoutPayload
+    const payment_method = paymentMethod === 'card' ? 'card' : 'cod'
+
+    if (isDineIn) {
+      if (!selectedRegionId || !selectedBranchId) {
+        notify('error', isArabic ? 'يرجى اختيار الفرع والمنطقة' : 'Please select area and branch')
+        setShowBranchModal(true)
+        return
+      }
+      payload = {
+        fulfillment_type: 'din_in',
+        region_id: Number(selectedRegionId),
+        branch_id: Number(selectedBranchId),
+        reservation_date: reservationDate || new Date().toISOString().split('T')[0],
+        reservation_time: selectedBranchTime || reservationTime || '19:00',
+        payment_method,
+      }
+    } else if (isPickup) {
+      if (!selectedRegionId || !selectedBranchId) {
+        notify('error', isArabic ? 'يرجى اختيار الفرع والمنطقة' : 'Please select area and branch')
+        setShowBranchModal(true)
+        return
+      }
+      payload = {
+        fulfillment_type: 'pickup',
+        region_id: Number(selectedRegionId),
+        branch_id: Number(selectedBranchId),
+        reservation_date: reservationDate || new Date().toISOString().split('T')[0],
+        reservation_time: selectedBranchTime || reservationTime || '19:00',
+        payment_method,
+      }
+    } else {
+      // Delivery
+      const addressId = selectedAddress?.id || defaultAddress?.id
+      if (!addressId) {
+        notify('error', isArabic ? 'يرجى اختيار عنوان التوصيل' : 'Please select a delivery address')
+        setCurrentStep(3)
+        return
+      }
+      payload = {
+        fulfillment_type: 'delivery',
+        address_id: Number(addressId),
+        payment_method,
+      }
+    }
+
+    isPlacingOrderRef.current = true
+    setIsPlacingOrder(true)
+
     try {
-      const tier         = LOYALTY_TIERS.reduce((acc, t) => (currentPoints >= t.minPoints ? t : acc))
-      const pointsEarned = Math.floor(subtotal * tier.multiplier)
-      dispatch(addPoints(pointsEarned))
-      dispatch(attachOrderIdToCurrentRedeemed(order.id))
-    } catch { /* ignore */ }
+      // 1. Pre-check: Ensure server cart has items before checkout
+      if (cartItems.length > 0) {
+        try {
+          const serverCart = await getCartItemsApi();
+          const serverItems = serverCart?.data?.items || [];
+          if (serverItems.length === 0) {
+            console.log('🛒 Server cart is empty, syncing items before checkout...');
+            await syncItemsToCartApi(cartItems);
+          }
+        } catch (e) {
+          console.warn('Pre-checkout cart check error, attempting sync:', e);
+          await syncItemsToCartApi(cartItems).catch(() => {});
+        }
+      }
 
-    dispatch(clearCart())
-    router.push('/order-confirmation')
+      // 2. Call checkout API (with auto-retry on 'Cart is empty')
+      let response: any;
+      try {
+        response = await processCheckout(payload, currentToken);
+      } catch (firstErr: any) {
+        const errMsg = String(firstErr?.message || '').toLowerCase();
+        if (errMsg.includes('cart is empty') && cartItems.length > 0) {
+          console.log('🔄 Server indicated cart is empty. Re-syncing cart items and retrying checkout...');
+          await syncItemsToCartApi(cartItems);
+          response = await processCheckout(payload, currentToken);
+        } else {
+          throw firstErr;
+        }
+      }
+
+      const order = response?.data?.order
+
+      const newOrderId = order?.id ? String(order.id) : Date.now().toString()
+
+      const createdOrder = {
+        id:             newOrderId,
+        order_key:      order?.order_key,
+        userId:         user?.id || 'guest',
+        items:          cartItems,
+        total:          order?.total ? parseFloat(order.total) : orderSummary.total,
+        subtotal:       order?.subtotal ? Number(order.subtotal) : orderSummary.subtotal,
+        shipping:       order?.shipping ? parseFloat(order.shipping) : orderSummary.shipping,
+        tax:            order?.tax ? parseFloat(order.tax) : orderSummary.tax,
+        shippingMethod,
+        paymentMethod:  order?.payment_method || paymentMethod,
+        address:        location?.address || selectedAddress?.address_1 || '',
+        status:         order?.status || 'processing',
+        createdAt:      order?.created_at || new Date().toISOString(),
+        redeemedRewards: redeemedRewards.map(r => ({ ...r, orderId: newOrderId })),
+        branch:         selectedBranch || (order?.branch_id ? String(order.branch_id) : undefined),
+        preferredTime:  selectedBranchTime || reservationTime || undefined,
+        reservation_date: reservationDate || undefined,
+        reservation_time: selectedBranchTime || reservationTime || undefined,
+      }
+
+      try { dispatch(attachOrderIdToCurrentRedeemed(createdOrder.id)) } catch { /* ignore */ }
+      createOrder(createdOrder)
+      dispatch(setReview(_reviewData))
+
+      // Award loyalty points
+      try {
+        const tier = LOYALTY_TIERS.reduce((acc, t) => (currentPoints >= t.minPoints ? t : acc))
+        const pointsEarned = Math.floor(subtotal * tier.multiplier)
+        dispatch(addPoints(pointsEarned))
+        dispatch(attachOrderIdToCurrentRedeemed(createdOrder.id))
+      } catch { /* ignore */ }
+
+      dispatch(clearCart())
+
+      notify('success', isArabic ? 'تم تأكيد طلبك بنجاح' : 'Order placed successfully')
+
+      // Redirect to payment URL if card payment has payment_url
+      if (paymentMethod === 'card' && order?.payment_url) {
+        window.location.href = order.payment_url
+        return
+      }
+
+      router.push('/order-confirmation')
+    } catch (error: any) {
+      console.error('Order placement failed:', error)
+      notify('error', error?.message || (isArabic ? 'فشل إتمام الطلب' : 'Failed to place order'))
+    } finally {
+      isPlacingOrderRef.current = false
+      setIsPlacingOrder(false)
+    }
   }
 
   // ── helpers ─────────────────────────────────────────────────────────────────
@@ -473,6 +596,10 @@ export function useCheckoutLogic() {
     // branch modal
     showBranchModal, setShowBranchModal,
     selectedBranch, setSelectedBranch,
+    selectedBranchId, setSelectedBranchId,
+    selectedRegionId, setSelectedRegionId,
+    reservationDate, setReservationDate,
+    reservationTime, setReservationTime,
     selectedBranchTime, setSelectedBranchTime,
     timeInputRef,
     // card

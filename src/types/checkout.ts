@@ -79,6 +79,12 @@ export interface CheckoutOrder {
   billing_address: CheckoutOrderAddress;
   shipping_address: CheckoutOrderAddress;
   items: CheckoutOrderItem[];
+  fulfillment_type?: string;
+  address_id?: number | string;
+  branch_id?: number | string;
+  region_id?: number | string;
+  reservation_date?: string;
+  reservation_time?: string;
   used_loyalty_points: string;
   created_at: string;
 }
@@ -108,10 +114,41 @@ export interface CheckoutResponse {
 }
 
 /**
- * Complete checkout request payload
+ * Fulfillment types for checkout
+ */
+export type FulfillmentType = 'delivery' | 'din_in' | 'pickup';
+
+export interface DeliveryCheckoutPayload {
+  fulfillment_type: 'delivery';
+  address_id: number;
+  payment_method: string;
+}
+
+export interface DineInCheckoutPayload {
+  fulfillment_type: 'din_in';
+  region_id: number;
+  branch_id: number;
+  reservation_date: string;
+  reservation_time: string;
+  payment_method: string;
+}
+
+export interface PickupCheckoutPayload {
+  fulfillment_type: 'pickup';
+  region_id: number;
+  branch_id: number;
+  reservation_date: string;
+  reservation_time: string;
+  payment_method: string;
+}
+
+export type CheckoutPayload = DeliveryCheckoutPayload | DineInCheckoutPayload | PickupCheckoutPayload;
+
+/**
+ * Legacy checkout request payload (for backward compatibility)
  */
 export interface CheckoutRequest {
   payment_method: PaymentMethod;
-  billing: CheckoutAddress;
-  shipping: CheckoutAddress;
+  billing?: CheckoutAddress;
+  shipping?: CheckoutAddress;
 }

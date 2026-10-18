@@ -58,9 +58,9 @@ export default function AddressesTab({
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [editAddress, setEditAddress] = useState<Address | null>(null)
-  const [defaultAddressId, setDefaultAddressId] = useState(() => {
-    const firstDefault = allAddresses.find((a) => a.isDefault)?.id
-    return firstDefault || allAddresses[0]?.id || ''
+  const [defaultAddressId, setDefaultAddressId] = useState<string | number>(() => {
+    const firstDefault = allAddresses.find((a) => a.isDefault || a.is_default)?.id
+    return firstDefault !== undefined && firstDefault !== null ? String(firstDefault) : (allAddresses[0]?.id ? String(allAddresses[0]?.id) : '')
   })
   const [deleteConfirmModal, setDeleteConfirmModal] = useState<{
     show: boolean
@@ -69,11 +69,11 @@ export default function AddressesTab({
   }>({ show: false, addressId: null, addressName: '' })
 
   useEffect(() => {
-    const backendDefault = allAddresses.find((a) => a.isDefault)?.id
-    if (backendDefault && backendDefault !== defaultAddressId) {
-      setDefaultAddressId(backendDefault)
+    const backendDefault = allAddresses.find((a) => a.isDefault || a.is_default)?.id
+    if (backendDefault !== undefined && backendDefault !== null) {
+      setDefaultAddressId(String(backendDefault))
     }
-  }, [allAddresses, defaultAddressId])
+  }, [allAddresses])
 
   const handleLocationSet = async (loc: any) => {
     setLocationCheckMsg('')
@@ -81,9 +81,12 @@ export default function AddressesTab({
     if (!loc) return
     const result = await checkLocation({ latitude: loc.latitude, longitude: loc.longitude, address: loc.address })
     if (result.meta?.requestStatus === 'fulfilled') {
-        setLocationCheckMsg(isArabic ? '✔️ هذا العنوان ضمن نطاق خدماتنا.' : '✔️ This address is within our service area.');
-      setNewLocation(loc)
-      setAddressForm((prev) => ({ ...prev, location: loc }))
+      setLocationCheckMsg(isArabic ? '✔️ هذا العنوان ضمن نطاق خدماتنا.' : '✔️ This address is within our service area.');
+      const checkPayload = result.payload as any;
+      const checkData = typeof checkPayload === 'object' && checkPayload !== null ? checkPayload.data : null;
+      const regionId = checkData?.region_id || checkData?.data?.region_id || checkData?.region?.id || checkData?.id;
+      setNewLocation({ ...loc, region_id: regionId })
+      setAddressForm((prev) => ({ ...prev, location: loc, region_id: regionId } as any))
     } else {
       setLocationCheckMsg(isArabic ? '❌ هذا العنوان خارج نطاق خدماتنا.' : '❌ This address is outside our service area.')
       setNewLocation(null)
@@ -94,16 +97,18 @@ export default function AddressesTab({
 
   const handleSetDefault = async (addressId: string | number) => {
     try {
-      if (!token) {
-        notify('error', 'You must be logged in to set default address!')
+      const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '');
+      if (!activeToken) {
+        notify('error', isArabic ? 'يجب تسجيل الدخول لتعيين العنوان الافتراضي!' : 'You must be logged in to set default address!')
         return
       }
-      await setDefaultAddressService(addressId, token)
-      setDefaultAddressId(addressId)
-      notify('success', isArabic ? 'تم تعيين العنوان كافتراضي' : 'Address set as default')
+      const res = await setDefaultAddressService(addressId, activeToken)
+      const newDefaultId = res?.data?.default_address_id ?? res?.default_address_id ?? addressId;
+      setDefaultAddressId(String(newDefaultId))
+      notify('success', res?.message || (isArabic ? 'تم تعيين العنوان كافتراضي' : 'Address set as default'))
       if (typeof refetch === 'function') await refetch()
     } catch (e: any) {
-      notify('error', e.message || 'Failed to set default address!')
+      notify('error', e.message || (isArabic ? 'فشل تعيين العنوان الافتراضي!' : 'Failed to set default address!'))
     }
   }
 
@@ -130,8 +135,8 @@ export default function AddressesTab({
 
   // Sort addresses to show default first
   const sortedAddresses = [...allAddresses].sort((a, b) => {
-    if (defaultAddressId === a.id) return -1
-    if (defaultAddressId === b.id) return 1
+    if (String(defaultAddressId) === String(a.id)) return -1
+    if (String(defaultAddressId) === String(b.id)) return 1
     return 0
   })
 
@@ -162,7 +167,9 @@ export default function AddressesTab({
               </div>
             )}
             {sortedAddresses.map((addr, idx) => {
-              const isDefault = defaultAddressId === addr.id
+              const isDefault = String(defaultAddressId) === String(addr.id)
+              const displayName = addr.name || `${addr.first_name || ''} ${addr.last_name || ''}`.trim() || addr.label || '-'
+              const displayAddress = addr.address || addr.address_1 || addr.street || addr.city || '-'
               return (
                 <div
                   key={addr.id || idx}
@@ -204,13 +211,13 @@ export default function AddressesTab({
                     variant="ghost"
                     size="icon"
                     className="absolute bottom-2 right-2 cursor-pointer z-10"
-                    onClick={() => handleDeleteAddress(addr.id, addr.name || addr.first_name || '')}
+                    onClick={() => handleDeleteAddress(addr.id, displayName)}
                     title={isArabic ? 'حذف العنوان' : 'Delete address'}
                   >
                     <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
                   </Button>
                   <div className="flex flex-col mb-1">
-                    <span className="text-xl font-bold text-gray-900">{addr.name || addr.first_name || '-'}</span>
+                    <span className="text-xl font-bold text-gray-900">{displayName}</span>
                     {addr.email && <span className="text-xs text-gray-400">{addr.email}</span>}
                   </div>
                   <div className="flex items-center gap-2 text-gray-700 text-sm mb-1">
@@ -219,7 +226,7 @@ export default function AddressesTab({
                   </div>
                   <div className="flex items-center gap-2 text-gray-700 text-sm mt-1">
                     <MapPin className="w-4 h-4 text-red-500" />
-                    <span className="break-words">{addr.address_1 || addr.street || '-'}</span>
+                    <span className="break-words">{displayAddress}</span>
                   </div>
                   <div className="flex gap-2 text-gray-500 text-xs mt-2">
                     <span>{addr.city || '-'}</span>
@@ -340,34 +347,41 @@ export default function AddressesTab({
               className="mt-4 w-full bg-blue-600 hover:bg-blue-800 text-white cursor-pointer"
               onClick={async () => {
                 if (!newLocation) {
-                  notify('error', 'Please select a valid location within our service area!')
+                  notify('error', isArabic ? 'يرجى اختيار موقع صحيح ضمن نطاق خدماتنا!' : 'Please select a valid location within our service area!')
                   return
                 }
-                if (!firstName || !lastName || !email || !addressForm.label || !addressForm.phone) {
-                  notify('error', 'Please fill all required fields!')
+                const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '')
+                if (!activeToken) {
+                  notify('error', isArabic ? 'يجب تسجيل الدخول لإضافة عنوان!' : 'You must be logged in to add an address!')
+                  return
+                }
+                if (!addressForm.label || !addressForm.phone || (!firstName && !addressForm.name)) {
+                  notify('error', isArabic ? 'يرجى ملء جميع الحقول المطلوبة!' : 'Please fill all required fields!')
                   return
                 }
                 const { city, region } = parseCityStateFromAddress(newLocation.address)
                 const payload = {
                   label: addressForm.label,
-                  first_name: firstName,
-                  last_name: lastName,
-                  email,
+                  first_name: firstName || addressForm.name || 'User',
+                  last_name: lastName || '',
+                  name: `${firstName || addressForm.name || ''} ${lastName || ''}`.trim() || addressForm.label,
+                  email: email || '',
                   phone: addressForm.phone,
                   address_1: newLocation.address,
+                  address: newLocation.address,
+                  street: newLocation.address,
                   address_2: '',
-                  city,
-                  region,
-                  country: 'EG',
+                  city: addressForm.city || city || '',
+                  region: addressForm.region || region || '',
+                  region_id: (newLocation as any).region_id || (addressForm as any).region_id || undefined,
+                  country: addressForm.country || 'EG',
                   lat: newLocation.latitude,
                   long: newLocation.longitude,
+                  is_default: allAddresses.length === 0,
                 }
                 try {
-                  if (!token) {
-                    notify('error', 'You must be logged in to add an address!')
-                    return
-                  }
-                  await addAddressService(payload, token)
+                  await addAddressService(payload as any, activeToken)
+                  notify('success', isArabic ? 'تم حفظ العنوان بنجاح' : 'Address saved successfully')
                   if (typeof refetch === 'function') await refetch()
                   setShowLocationModal(false)
                   setAddressForm({ name: '', phone: '', street: '', city: '', region: '', country: '', notes: '', location: null, label: '' })
@@ -377,7 +391,7 @@ export default function AddressesTab({
                   setLastName('')
                   setEmail('')
                 } catch (e: any) {
-                  notify('error', e.message || 'Failed to save address!')
+                  notify('error', e.message || (isArabic ? 'فشل حفظ العنوان!' : 'Failed to save address!'))
                 }
               }}
               disabled={locationCheckLoading}

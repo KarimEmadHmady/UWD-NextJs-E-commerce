@@ -59,15 +59,6 @@ const CustomButton: React.FC<CustomButtonProps> = ({
     <div
       className={`${baseClasses} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
       style={buttonStyle}
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick?.();
-        }
-      }}
     >
       <span className="relative z-10 px-2 text-center ">
         {children}
@@ -77,7 +68,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
 
   if (href) {
     return (
-      <Link href={href} className="inline-block">
+      <Link href={href} onClick={onClick} className="inline-block">
         {buttonContent}
       </Link>
     );
@@ -87,8 +78,14 @@ const CustomButton: React.FC<CustomButtonProps> = ({
     <button
       type={type}
       disabled={disabled}
-      className="p-0 border-0 bg-transparent outline-none cursor-pointer border-none  pb-[20px]"
-      onClick={onClick}
+      className={`p-0 border-0 bg-transparent outline-none pb-[20px] ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+      onClick={(e) => {
+        if (disabled) {
+          e.preventDefault();
+          return;
+        }
+        onClick?.();
+      }}
     >
       {buttonContent}
     </button>

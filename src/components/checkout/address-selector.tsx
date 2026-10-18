@@ -95,19 +95,21 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
   };
 
   const handleSave = async () => {
-    if (!newLocation || !label || !phone || !firstName || !lastName || !email) return;
+    if (!newLocation || !label || !phone || !firstName) return;
     setSaving(true);
     setError("");
     try {
-      if (!token || !user) throw new Error('You must be logged in to add an address');
+      const activeToken = token || (typeof window !== 'undefined' ? localStorage.getItem('token') || '' : '');
+      if (!activeToken) throw new Error('You must be logged in to add an address');
       // استخراج city و state من العنوان
       const { city, region } = parseCityStateFromAddress(newLocation.address);
       // إعداد البيانات حسب الـ schema
       const payload: AddressPayload = {
         label,
+        name: `${firstName} ${lastName || ''}`.trim() || label,
         first_name: firstName,
-        last_name: lastName,
-        email,
+        last_name: lastName || '',
+        email: email || '',
         phone,
         address_1: newLocation.address,
         address_2: '',
@@ -117,7 +119,7 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
         lat: newLocation.latitude,
         long: newLocation.longitude,
       };
-      const apiRes = await addAddressService(payload, token);
+      const apiRes = await addAddressService(payload, activeToken);
       // backend يعيد العنوان الجديد
       const newAddr: Address = {
         id: apiRes.id?.toString() || Date.now().toString(),
@@ -200,7 +202,7 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
                   )}
                   {addr.name || `${addr.first_name || ''} ${addr.last_name || ''}`.trim() || '-'}
                 </div>
-                <div className="text-black text-sm leading-tight">{addr.address_1}</div>
+                <div className="text-black text-sm leading-tight">{addr.address || addr.address_1 || addr.street || '-'}</div>
                 <div className="text-black text-xs leading-tight">{addr.city} - {addr.region} {addr.country && `- ${addr.country}`}</div>
               </div>
               <div className="flex flex-col items-end justify-between min-w-[90px] h-[67px]">
