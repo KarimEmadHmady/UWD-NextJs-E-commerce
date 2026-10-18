@@ -3,10 +3,10 @@ import { getProducts, getProductById, getAllProducts } from '@/services/productS
 import type { Product, ProductsResponse } from '@/types/product';
 
 // Hook for paginated products
-export function useProducts(page: number = 1, per_page: number = 10) {
+export function useProducts(page: number = 1, per_page: number = 10, orderby?: string, order?: string) {
   return useQuery({
-    queryKey: ['products', page, per_page],
-    queryFn: () => getProducts(),
+    queryKey: ['products', page, per_page, orderby, order],
+    queryFn: () => getProducts({ page, limit: per_page, orderby, order }),
   });
 }
 

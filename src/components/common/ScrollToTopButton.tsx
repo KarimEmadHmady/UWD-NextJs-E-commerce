@@ -23,7 +23,7 @@ export default function ScrollToTopButton() {
       className={`fixed bottom-5 right-5 cursor-pointer z-50 rounded-full transition-all duration-300 hover:scale-110 border-none outline-none focus:ring-2 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 pointer-events-none'}`}
       aria-label="Scroll to top"
       style={{
-        backgroundImage: `url('/Red-Star.png')`,
+        backgroundImage: `url('/star-yellow.png')`,
         backgroundSize: 'contain',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',

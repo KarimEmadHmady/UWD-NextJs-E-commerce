@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useCart } from '@/hooks/useCart';
 import { Button } from '@/components/common/Button/Button';
 import { Badge } from '@/components/common/Badge/Badge';
-import type { Product } from '../product-data';
+import type { Product } from '@/components/product/product-data';
 import { CartProduct } from '@/types/product';
 
 interface ProductCardProps {
@@ -17,19 +17,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const handleAddToCart = async () => {
     setIsAdding(true);
-    
+
     const cartProduct: CartProduct = {
       id: product.id,
       name: product.name,
       price: product.price,
-      description: product.description,
-      images: [product.image || '', ...(product.gallery || [])],
-      category: product.categories?.[0].name || 'General',
+      description: product.description?.short || product.description?.full || '',
+      images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+      category: product.categories?.[0]?.name || 'General',
       rating: product.rating,
       stock: product.inStock ? 10 : 0,
       brand: 'Brand',
-      tags: product.categories?.map((category) => category.name) || [],    };
-    
+      tags: product.categories?.map((category) => category.name) || [],
+    };
+
     try {
       await addItem(cartProduct, 1);
       // Success state will be handled by the mutation
@@ -47,7 +48,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       {/* Product Image */}
       <Link href={`/product/${product.id}`} className="block relative aspect-square">
         <Image
-          src={product.image || '/placeholder.svg'}
+          src={product.images?.featured || '/placeholder.svg'}
           alt={product.name}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-300"

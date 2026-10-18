@@ -49,7 +49,7 @@ export default function LoginPage() {
       notify('error', isArabic ? 'يرجى إدخال البريد/الهاتف وكلمة المرور' : 'Please enter your email/phone and password');
       return;
     }
-    await login({ username, password });
+    await login({ identifier: username, password });
   }
 
   return (

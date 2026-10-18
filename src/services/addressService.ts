@@ -66,5 +66,38 @@ export async function updateAddressService(address: AddressPayload & { id: strin
     throw new Error(error.message || 'Failed to update address');
   }
   return response.json();
+}
+
+export async function setDefaultAddressService(addressId: string | number, token: string) {
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+  const response = await fetch(`${API_BASE}/user/address/set/default/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({ id: addressId }),
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || 'Failed to set default address');
+  }
+  return response.json();
+}
+
+export async function deleteAddressService(addressId: string | number, token: string) {
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+  const response = await fetch(`${API_BASE}/user/address/delete/${addressId}`, {
+    method: 'DELETE',
+    headers: {
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify({ id: addressId }),
+  });
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.message || 'Failed to delete address');
+  }
+  return response.json();
 } 
 

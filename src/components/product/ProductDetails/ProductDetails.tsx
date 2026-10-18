@@ -12,8 +12,8 @@ import { Button } from "@/components/common/Button/Button"
 import { Badge } from "@/components/common/Badge/Badge"
 import { useCart } from "@/hooks/useCart"
 import { useNotifications } from '@/hooks/useNotifications';
-import type { Product } from "../product-data"
-import { convertToCartProduct } from "../product-data"
+import type { Product } from "@/components/product/product-data"
+// import { convertToCartProduct } from "../product-data"
 import { useWishlist } from "@/hooks/useWishlist"
 import { CartProduct } from "@/types/product"
 import { useGlobalLoading } from '@/hooks/useGlobalLoading';
@@ -44,8 +44,8 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
 
   // Product images - only show existing images
   const productImages = [
-    product.image || "/placeholder.svg",
-    ...(product.gallery || [])
+    product.images?.featured || "/placeholder.svg",
+    ...(product.images?.gallery || [])
   ].filter(img => img && img !== "/placeholder.svg" && img.trim() !== "");
   
   // If no images, use placeholder
@@ -80,9 +80,9 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
         id: product.id,
         name: product.name,
         price: product.price,
-        description: product.description,
-        images: [product.image || '', ...(product.gallery || [])],
-        category: product.categories?.[0].name || 'General',
+        description: product.description?.short || product.description?.full || '',
+        images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+        category: product.categories?.[0]?.name || 'General',
         rating: product.rating,
         stock: product.inStock ? 10 : 0,
         brand: 'Brand',
@@ -102,9 +102,9 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
       id: product.id,
       name: product.name,
       price: product.price,
-      description: product.description,
-      images: [product.image || '', ...(product.gallery || [])],
-      category: product.categories?.[0].name || 'General',
+      description: product.description?.short || product.description?.full || '',
+      images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+      category: product.categories?.[0]?.name || 'General',
       rating: product.rating,
       stock: product.inStock ? 10 : 0,
       brand: 'Brand',
@@ -185,7 +185,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
           <div className="space-y-6">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-black mb-4">{product.name}</h1>
-              <p className="text-gray-700 text-lg leading-relaxed">{product.description}</p>
+              <p className="text-gray-700 text-lg leading-relaxed">{product.description?.short || product.description?.full || ''}</p>
             </div>
 
             {/* Price */}
@@ -370,13 +370,13 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <p className="text-sm text-gray-600">Category</p>
-                  <p className="font-medium">{product.categories?.[0].name || 'General'}</p>
+                  <p className="font-medium">{product.categories?.[0]?.name || 'General'}</p>
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm text-gray-600">Size</p>
                   <p className="font-medium">{selectedSize}</p>
                 </div>
-                {product.rating && (
+                {/* {product.rating && (
                   <div className="space-y-2">
                     <p className="text-sm text-gray-600">Rating</p>
                     <div className="flex items-center gap-1">
@@ -385,7 +385,7 @@ export default function ProductDetails({ product }: ProductDetailsProps) {
                       <span className="text-sm text-gray-600">({product.reviews} reviews)</span>
                     </div>
                   </div>
-                )}
+                )} */}
               </div>
             </div>
           </div>

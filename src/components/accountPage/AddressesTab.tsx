@@ -1,16 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/common/card/card"
 import { Button } from "@/components/common/Button/Button"
 import { CustomButton } from "@/components/common/Button"
 import { Input } from "@/components/common/input/input"
 import { PhoneInput } from "@/components/common/input/phone-input"
 import { Label } from "@/components/common/label/label"
-import { MapPin, Phone, Edit, X } from "lucide-react"
+import { MapPin, Phone, Edit, X, Star, Trash2 } from "lucide-react"
 import LocationStep from "@/components/checkout/location-step"
 import AddressEditModal from "@/components/checkout/address-edit-modal"
-import { addAddressService } from "@/services/addressService"
+import { addAddressService, setDefaultAddressService, deleteAddressService } from "@/services/addressService"
 import type { Address } from "@/types"
 
 interface AddressesTabProps {
@@ -58,10 +58,22 @@ export default function AddressesTab({
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [editAddress, setEditAddress] = useState<Address | null>(null)
-  const [defaultAddressId] = useState(() => {
+  const [defaultAddressId, setDefaultAddressId] = useState(() => {
     const firstDefault = allAddresses.find((a) => a.isDefault)?.id
     return firstDefault || allAddresses[0]?.id || ''
   })
+  const [deleteConfirmModal, setDeleteConfirmModal] = useState<{
+    show: boolean
+    addressId: string | number | null
+    addressName: string
+  }>({ show: false, addressId: null, addressName: '' })
+
+  useEffect(() => {
+    const backendDefault = allAddresses.find((a) => a.isDefault)?.id
+    if (backendDefault && backendDefault !== defaultAddressId) {
+      setDefaultAddressId(backendDefault)
+    }
+  }, [allAddresses, defaultAddressId])
 
   const handleLocationSet = async (loc: any) => {
     setLocationCheckMsg('')
@@ -69,16 +81,59 @@ export default function AddressesTab({
     if (!loc) return
     const result = await checkLocation({ latitude: loc.latitude, longitude: loc.longitude, address: loc.address })
     if (result.meta?.requestStatus === 'fulfilled') {
-      setLocationCheckMsg('✔️ This address is within our service area.')
+        setLocationCheckMsg(isArabic ? '✔️ هذا العنوان ضمن نطاق خدماتنا.' : '✔️ This address is within our service area.');
       setNewLocation(loc)
       setAddressForm((prev) => ({ ...prev, location: loc }))
     } else {
-      setLocationCheckMsg('❌ This address is outside our service area.')
+      setLocationCheckMsg(isArabic ? '❌ هذا العنوان خارج نطاق خدماتنا.' : '❌ This address is outside our service area.')
       setNewLocation(null)
       setAddressForm((prev) => ({ ...prev, location: null }))
       setShowOutOfCoverageModal(true)
     }
   }
+
+  const handleSetDefault = async (addressId: string | number) => {
+    try {
+      if (!token) {
+        notify('error', 'You must be logged in to set default address!')
+        return
+      }
+      await setDefaultAddressService(addressId, token)
+      setDefaultAddressId(addressId)
+      notify('success', isArabic ? 'تم تعيين العنوان كافتراضي' : 'Address set as default')
+      if (typeof refetch === 'function') await refetch()
+    } catch (e: any) {
+      notify('error', e.message || 'Failed to set default address!')
+    }
+  }
+
+  const handleDeleteAddress = async (addressId: string | number, addressName: string) => {
+    if (!token) {
+      notify('error', 'You must be logged in to delete address!')
+      return
+    }
+    setDeleteConfirmModal({ show: true, addressId, addressName })
+  }
+
+  const confirmDeleteAddress = async () => {
+    try {
+      if (!deleteConfirmModal.addressId) return
+      
+      await deleteAddressService(deleteConfirmModal.addressId, token)
+      notify('success', isArabic ? 'تم حذف العنوان بنجاح' : 'Address deleted successfully')
+      setDeleteConfirmModal({ show: false, addressId: null, addressName: '' })
+      if (typeof refetch === 'function') await refetch()
+    } catch (e: any) {
+      notify('error', e.message || 'Failed to delete address!')
+    }
+  }
+
+  // Sort addresses to show default first
+  const sortedAddresses = [...allAddresses].sort((a, b) => {
+    if (defaultAddressId === a.id) return -1
+    if (defaultAddressId === b.id) return 1
+    return 0
+  })
 
   return (
     <>
@@ -106,13 +161,13 @@ export default function AddressesTab({
                 {isArabic ? 'لا يوجد عناوين.' : 'No addresses found.'}
               </div>
             )}
-            {allAddresses.map((addr, idx) => {
+            {sortedAddresses.map((addr, idx) => {
               const isDefault = defaultAddressId === addr.id
               return (
                 <div
                   key={addr.id || idx}
                   className={`relative bg-white rounded-2xl shadow-sm hover:shadow-lg border transition-shadow duration-200 p-6 flex flex-col gap-2 ${
-                    isDefault ? 'border-secondary ring-2 ring-red-200' : 'border-gray-200'
+                    isDefault ? 'border-secondary ring-2 ring-secondary' : 'border-gray-200'
                   }`}
                   style={{ minHeight: 180 }}
                 >
@@ -129,10 +184,30 @@ export default function AddressesTab({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute top-2 right-2 cursor-pointer"
+                    className="absolute top-8 right-2 cursor-pointer z-10"
                     onClick={() => setEditAddress(addr)}
                   >
                     <Edit className="w-4 h-4" />
+                  </Button>
+                  {!isDefault && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute top-2 right-2 cursor-pointer z-10"
+                      onClick={() => handleSetDefault(addr.id)}
+                      title={isArabic ? 'تعيين كعنوان افتراضي' : 'Set as default'}
+                    >
+                      <Star className="w-4 h-4 text-gray-400 hover:text-yellow-500" />
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="absolute bottom-2 right-2 cursor-pointer z-10"
+                    onClick={() => handleDeleteAddress(addr.id, addr.name || addr.first_name || '')}
+                    title={isArabic ? 'حذف العنوان' : 'Delete address'}
+                  >
+                    <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
                   </Button>
                   <div className="flex flex-col mb-1">
                     <span className="text-xl font-bold text-gray-900">{addr.name || addr.first_name || '-'}</span>
@@ -177,17 +252,34 @@ export default function AddressesTab({
               forceOutOfCoverageModal={showOutOfCoverageModal}
               onCloseOutOfCoverageModal={() => setShowOutOfCoverageModal(false)}
             />
-            {locationCheckMsg && (
-              <div
-                className={`mt-2 text-sm ${
-                  locationCheckMsg.startsWith('✔️')
-                    ? 'text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2'
-                    : 'text-secondary'
-                }`}
-              >
-                {locationCheckMsg}
-              </div>
-            )}
+{locationCheckMsg && (
+  <>
+    {locationCheckMsg.startsWith('✔️') ? (
+      <div className="mt-2 relative overflow-hidden rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 px-4 py-3 shadow-md shadow-green-100">
+        <div className="absolute inset-0 bg-gradient-to-r from-green-400/10 to-emerald-400/10 pointer-events-none" />
+        
+        <div className="relative flex items-center gap-3">
+          <div className="relative flex-shrink-0">
+            <div className="w-7 h-7 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center shadow-md shadow-green-200">
+              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <span className="absolute inset-0 rounded-full bg-green-400/30 animate-ping" />
+          </div>
+
+          <span className="text-sm font-medium text-green-800">
+            {locationCheckMsg.replace('✔️', '').trim()}
+          </span>
+        </div>
+      </div>
+    ) : (
+      <div className="mt-2 text-sm text-secondary">
+        {locationCheckMsg}
+      </div>
+    )}
+  </>
+)}
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
               <div>
                 <Label className="text-xs mb-1">Label</Label>
@@ -306,6 +398,54 @@ export default function AddressesTab({
           forceOutOfCoverageModal={showOutOfCoverageModal}
           onCloseOutOfCoverageModal={() => setShowOutOfCoverageModal(false)}
         />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmModal.show && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white rounded-lg shadow-lg w-full max-w-md p-6 relative">
+            <button
+              className="absolute top-3 right-3 text-gray-400 hover:text-red-500"
+              onClick={() => setDeleteConfirmModal({ show: false, addressId: null, addressName: '' })}
+              aria-label={isArabic ? "إغلاق" : "Close"}
+            >
+              <X className="w-6 h-6" />
+            </button>
+            
+            <div className="flex flex-col items-center text-center">
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                <Trash2 className="w-8 h-8 text-red-500" />
+              </div>
+              
+              <h2 className="text-xl font-bold text-gray-900 mb-2">
+                {isArabic ? 'حذف العنوان' : 'Delete Address'}
+              </h2>
+              
+              <p className="text-gray-600 mb-6">
+                {isArabic 
+                  ? `هل أنت متأكد من حذف عنوان "${deleteConfirmModal.addressName}"؟ هذا الإجراء لا يمكن التراجع عنه.`
+                  : `Are you sure you want to delete address "${deleteConfirmModal.addressName}"? This action cannot be undone.`
+                }
+              </p>
+              
+              <div className="flex gap-3 w-full">
+                <Button
+                  variant="outline"
+                  className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
+                  onClick={() => setDeleteConfirmModal({ show: false, addressId: null, addressName: '' })}
+                >
+                  {isArabic ? 'إلغاء' : 'Cancel'}
+                </Button>
+                <Button
+                  className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                  onClick={confirmDeleteAddress}
+                >
+                  {isArabic ? 'حذف' : 'Delete'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   )

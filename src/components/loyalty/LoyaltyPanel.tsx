@@ -133,7 +133,7 @@ export function LoyaltyPanel({
                 <span className="text-sm font-medium text-gray-700">متبقي {pointsToNext} نقطة</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
-                <div className="bg-gradient-to-r from-red-400 to-red-900 h-2 rounded-full transition-all duration-300" style={{ width: `${Math.min(100, ((points - currentTier.minPoints) / (nextTier.minPoints - currentTier.minPoints)) * 100)}%` }} />
+                <div className="bg-gradient-to-r from-teal-400 to-teal-900 h-2 rounded-full transition-all duration-300" style={{ width: `${Math.min(100, ((points - currentTier.minPoints) / (nextTier.minPoints - currentTier.minPoints)) * 100)}%` }} />
               </div>
             </div>
           )}

@@ -22,6 +22,7 @@ interface Props {
   location:                any
   showOutOfCoverageModal:  boolean
   editAddress:             any
+  isAddressConfirmed:      boolean
 
   onAddAddress:            (addr: any) => Promise<void>
   onSelectAddress:         (addr: any) => void
@@ -43,6 +44,7 @@ export default function AddressStep({
   location,
   showOutOfCoverageModal,
   editAddress,
+  isAddressConfirmed,
   onAddAddress,
   onSelectAddress,
   onEditAddress,

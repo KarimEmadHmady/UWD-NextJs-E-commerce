@@ -29,9 +29,9 @@ export default function ProductListItem({ product }: ProductListItemProps) {
       id: product.id,
       name: product.name,
       price: product.price,
-      description: product.description,
-      images: [product.image || '', ...(product.gallery || [])],
-      category: product.categories?.[0].name || 'General',
+      description: product.description?.short || product.description?.full || '',
+      images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+      category: product.categories?.[0]?.name || 'General',
       rating: product.rating,
       stock: product.inStock ? 10 : 0,
       brand: "Brand",
@@ -51,9 +51,9 @@ export default function ProductListItem({ product }: ProductListItemProps) {
       id: product.id,
       name: product.name,
       price: product.price,
-      description: product.description,
-      images: [product.image || '', ...(product.gallery || [])],
-      category: product.categories?.[0].name || 'General',
+      description: product.description?.short || product.description?.full || '',
+      images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+      category: product.categories?.[0]?.name || 'General',
       rating: product.rating,
       stock: product.inStock ? 10 : 0,
       brand: 'Brand',
@@ -104,11 +104,11 @@ export default function ProductListItem({ product }: ProductListItemProps) {
             </button>
             <div className="flex flex-col md:flex-row gap-6">
               <div className="relative w-40 h-40 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden">
-                <Image src={product.image || "/placeholder.svg"} alt={product.name} fill className="object-contain p-2" />
+                <Image src={product.images?.featured || "/placeholder.svg"} alt={product.name} fill className="object-contain p-2" />
               </div>
               <div className="flex-1 min-w-0">
                 <h2 className="text-2xl font-bold text-gray-900 mb-2">{product.name}</h2>
-                <p className="text-gray-600 mb-2">{product.description}</p>
+                <p className="text-gray-600 mb-2">{product.description?.short || product.description?.full || ''}</p>
                 <div className="flex items-center gap-2 mb-2">
                   {renderStars(product.rating)}
                   <span className="text-sm text-gray-600">
@@ -151,7 +151,7 @@ export default function ProductListItem({ product }: ProductListItemProps) {
             </div>
           )}
           <Image
-            src={product.image || "/placeholder.svg"}
+            src={product.images?.featured || "/placeholder.svg"}
             alt={product.name}
             fill
             className="object-cover"
@@ -171,7 +171,7 @@ export default function ProductListItem({ product }: ProductListItemProps) {
         <div className="flex-1 min-w-0">
           <div className="flex justify-between items-start mb-2">
             <div>
-                              <p className="text-sm text-gray-500 mb-1">{product.categories?.[0].name || 'General'}</p>
+                              <p className="text-sm text-gray-500 mb-1">{product.categories?.[0]?.name || 'General'}</p>
               <h3 className="font-semibold text-gray-900 text-lg mb-2 line-clamp-2">{product.name}</h3>
             </div>
 
@@ -187,7 +187,7 @@ export default function ProductListItem({ product }: ProductListItemProps) {
           </div>
 
           {/* Description */}
-          <p className="text-sm text-gray-600 mb-3 line-clamp-2">{product.description}</p>
+          <p className="text-sm text-gray-600 mb-3 line-clamp-2">{product.description?.short || product.description?.full || ''}</p>
 
           {/* Rating */}
           <div className="flex items-center gap-2 mb-3">

@@ -389,17 +389,42 @@ export default function AddressEditModal({ address, onClose, onSave, token, forc
           </div>
 
           {/* Status Messages */}
-          {locationCheckMsg && (
-            <div
-              className={`text-sm p-2 rounded-lg ${
-                locationCheckMsg.startsWith('✔️')
-                  ? 'text-green-700 bg-green-50 border border-green-200'
-                  : 'text-secondary bg-red-50 border border-red-200'
-              }`}
-            >
-              {locationCheckMsg}
+{locationCheckMsg && (
+  <>
+    {locationCheckMsg.startsWith('✔️') ? (
+      <div className="relative overflow-hidden rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 p-4 shadow-md shadow-green-100">
+        {/* Decorative glow */}
+        <div className="absolute inset-0 bg-gradient-to-r from-green-400/10 to-emerald-400/10 pointer-events-none" />
+        
+        <div className="relative flex items-center gap-3">
+          {/* Animated checkmark circle */}
+          <div className="relative flex-shrink-0">
+            <div className="w-9 h-9 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center shadow-lg shadow-green-200">
+              <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
             </div>
-          )}
+            {/* Pulse ring */}
+            <span className="absolute inset-0 rounded-full bg-green-400/30 animate-ping" />
+          </div>
+
+          <div className="flex flex-col">
+            <span className="text-xs font-semibold uppercase tracking-widest text-green-500 mb-0.5">
+              تم التحقق بنجاح
+            </span>
+            <span className="font-semibold text-green-800 text-sm leading-snug">
+              {locationCheckMsg.replace('✔️', '').trim()}
+            </span>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div className="p-3 rounded-lg border-2 flex items-center gap-2 text-red-800 bg-red-100 border-red-300 shadow-sm">
+        <span className="font-medium">{locationCheckMsg}</span>
+      </div>
+    )}
+  </>
+)}
           {error && <div className="text-red-500 text-sm p-2 bg-red-50 border border-red-200 rounded-lg">{error}</div>}
         </div>
 

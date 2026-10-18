@@ -110,9 +110,14 @@ export default function CartPage() {
           <div className="text-center">
             <div className="text-red-500 mb-4">{isArabic ? 'حدث خطأ أثناء تحميل السلة' : 'Error loading cart'}</div>
             <p className="text-gray-600 mb-8">{error}</p>
-            <Button onClick={fetchCartFromServer} className="bg-secondary hover:bg-primary">
-              {isArabic ? 'إعادة المحاولة' : 'Retry'}
-            </Button>
+            <div className="flex gap-4 justify-center">
+              <Button onClick={fetchCartFromServer} className="bg-secondary hover:bg-primary">
+                {isArabic ? 'إعادة المحاولة' : 'Retry'}
+              </Button>
+              <Button onClick={() => { localStorage.removeItem('cart_items'); window.location.reload(); }} variant="outline" className="bg-transparent">
+                {isArabic ? 'مسح البيانات المحلية وإعادة التحميل' : 'Clear local data & reload'}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

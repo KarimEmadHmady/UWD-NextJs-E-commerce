@@ -89,7 +89,7 @@ export default function CustomerInfoStep({ onCustomerInfoSet, initialInfo, initi
             >
               <span className="flex items-center gap-2">
                 <Truck className="w-4 h-4" />
-                {isArabic ? 'توصيل عادي (50 جنيه، 3-5 أيام)' : 'Standard Delivery (E.L 50, 3-5 days)'}
+                {isArabic ? 'توصيل عادي' : 'Standard Delivery '}
               </span>
             </Button>
             <Button

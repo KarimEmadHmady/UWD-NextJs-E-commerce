@@ -89,7 +89,7 @@ export default function RegisterPage() {
       // سجل دخول المستخدم تلقائيًا
       (async () => {
         try {
-          await login({ username: email, password }); // استخدم object كما هو معرف في useAuth
+          await login({ identifier: email, password }); // استخدم object كما هو معرف في useAuth
           const from = searchParams.get('from');
           if (from === 'checkout') {
             router.push(`/${locale}/checkout`);

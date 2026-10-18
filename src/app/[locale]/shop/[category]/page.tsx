@@ -202,7 +202,7 @@ export default function CategoryPage(props: { params: Promise<{ category: string
                       {productsToShow.map((product) => {
                         const localProduct = {
                           ...product,
-                          image: product.image,
+                          image: product.images?.featured,
                           reviews: product.reviews,
                           inStock: product.inStock,
                           isNew: product.isNew,
@@ -217,7 +217,7 @@ export default function CategoryPage(props: { params: Promise<{ category: string
                       {productsToShow.map((product) => {
                         const localProduct = {
                           ...product,
-                          image: product.image,
+                          image: product.images?.featured,
                           reviews: product.reviews,
                           inStock: product.inStock,
                           isNew: product.isNew,

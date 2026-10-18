@@ -8,8 +8,8 @@ import { Button } from "@/components/common/Button/Button"
 import { Badge } from "@/components/common/Badge/Badge"
 import { useCart } from "@/hooks/useCart"
 import { useNotifications } from '@/hooks/useNotifications';
-import type { Product } from "../product-data"
-import { convertToCartProduct } from "../product-data"
+import type { Product } from "@/components/product/product-data"
+// import { convertToCartProduct } from "../product-data"
 import { useWishlist } from "@/hooks/useWishlist"
 import { CartProduct } from "@/types/product"
 
@@ -31,9 +31,9 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
       id: product.id,
       name: product.name,
       price: product.price,
-      description: product.description,
-      images: [product.image || '', ...(product.gallery || [])],
-      category: product.categories?.[0].name || 'General',
+      description: product.description?.short || product.description?.full || '',
+      images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+      category: product.categories?.[0]?.name || 'General',
       rating: product.rating,
       stock: product.inStock ? 10 : 0,
       brand: "Brand",
@@ -49,6 +49,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
   }
 
   const handleAddToCart = (e: React.MouseEvent) => {
+    
     e.preventDefault()
     e.stopPropagation()
     setIsAdding(true)
@@ -58,17 +59,19 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
         id: product.id,
         name: product.name,
         price: product.price,
-        description: product.description,
-        images: [product.image || '', ...(product.gallery || [])],
-        category: product.categories?.[0].name || 'General',
+        description: product.description?.short || product.description?.full || '',
+        images: [product.images?.featured || '', ...(product.images?.gallery || [])],
+        category: product.categories?.[0]?.name || 'General',
         rating: product.rating,
         stock: product.inStock ? 10 : 0,
         brand: 'Brand',
         tags: product.categories?.map((category) => category.name) || [],
       }
+      
       addItem(commonProduct, 1)
       // Notification is handled by useCart hook
     } catch (error) {
+      console.error('🛒 ShopProductCard error adding to cart:', error);
       notify('error', 'Failed to add to cart')
     }
     
@@ -93,7 +96,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
           </div>
         )}
         <Image
-          src={product.image || "/placeholder.svg"}
+          src={product.images?.featured || "/placeholder.svg"}
           alt={product.name}
           fill
           className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
@@ -188,14 +191,14 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
             )}
           </div>
           
-          <div className="flex items-center mt-1 sm:mt-0 ">
+          {/* <div className="flex items-center mt-1 sm:mt-0 ">
             <span className="text-yellow-400 text-xs sm:text-lg">
               <svg className="inline w-3 h-3 sm:w-4 sm:h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.967a1 1 0 00.95.69h4.178c.969 0 1.371 1.24.588 1.81l-3.385 2.46a1 1 0 00-.364 1.118l1.287 3.966c.3.922-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.175 0l-3.385 2.46c-.784.57-1.838-.196-1.54-1.118l1.287-3.966a1 1 0 00-.364-1.118l-3.385-2.46c-.783-.57-.38-1.81.588-1.81h4.178a1 1 0 00.95-.69l1.286-3.967z"/></svg>
             </span>
             <span className="ml-1 text-xs sm:text-sm text-gray-600">
               {product.rating.toFixed(1)}
             </span>
-          </div>
+          </div> */}
         </div>
       </div>
     </Link>

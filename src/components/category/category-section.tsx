@@ -144,7 +144,7 @@ export default function CategorySection({ categories, loading, error }: Category
           </div>
 
           {/* Navigation Arrows */}
-          <div className="flex items-center gap-2 mb-2 md:mb-0">
+          <div className="flex items-center gap-2 mb-2 md:mb-0" dir="ltr">
             <Button
               variant="outline"
               size="icon"

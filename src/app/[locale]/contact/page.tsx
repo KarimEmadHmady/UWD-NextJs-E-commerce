@@ -266,8 +266,9 @@ export default function ContactPage() {
           <Card>
             <CardHeader>
               <CardTitle>مواقع فروع مطعم روكسي</CardTitle>
-              <p className="text-gray-600">تفضل بزيارة أقرب فرع لطلب الشاورما أو الاستلام من المطعم.</p>
-            </CardHeader>
+                    <p className="text-gray-600">
+                    تفضل بزيارة أقرب فرع لطلب ألذ لفائف السينابون الطازجة أو الاستلام من المطعم.
+                    </p>            </CardHeader>
             <CardContent>
               <div className="w-full flex flex-col md:flex-row gap-8">
                 <div className="flex-1 min-h-[350px] h-[350px]">

@@ -175,11 +175,11 @@ export default function ShopPage() {
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                  {isArabic ? 'سينابون' : 'CINNABON'}
               </h1>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                {isArabic
-                  ? 'اكتشف مجموعتنا الكاملة من أشهى أنواع الشاورما والوجبات السريعة. مثالية لكل مناسبة!'
-                  : 'Discover our full range of delicious shawarma and fast-food meals. Perfect for every occasion!'}
-              </p>
+                <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+                    {isArabic
+                      ? 'اكتشف مجموعتنا الكاملة من أشهى لفائف السينابون الطازجة والحلويات اللذيذة. مثالية لكل لحظة حلوة!'
+                      : 'Discover our full range of freshly baked Cinnabon rolls and delicious desserts. Perfect for every sweet moment!'}  
+                </p>
             </div>
             {/* Search Bar */}
             <div className="max-w-md mx-auto relative">
@@ -250,7 +250,7 @@ export default function ShopPage() {
                       {productsToShow.map((product) => {
                         const localProduct = {
                           ...product,
-                          image: product.image,
+                          image: product.images?.featured,
                           reviews: product.reviews,
                           inStock: product.inStock,
                           isNew: product.isNew,
@@ -265,7 +265,7 @@ export default function ShopPage() {
                       {productsToShow.map((product) => {
                         const localProduct = {
                           ...product,
-                          image: product.image,
+                          image: product.images?.featured,
                           reviews: product.reviews,
                           inStock: product.inStock,
                           isNew: product.isNew,

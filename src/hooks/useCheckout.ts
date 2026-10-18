@@ -13,6 +13,7 @@ import {
 /**
  * Custom hook for managing checkout state and actions.
  * Provides address, shipping, payment, and review info for checkout process.
+ * (Legacy hook for existing checkout flow)
  */
 export const useCheckout = () => {
   const { notify } = useNotifications();

@@ -25,10 +25,10 @@ export default function CheckoutPage() {
   // ── step definitions (kept here so icons stay with the UI layer) ───────────
   const steps = [
     { number: 1, title: ctx.isArabic ? 'تسجيل الدخول'              : 'Login',                  icon: UserCheck,   completed: ctx.isAuthenticated },
-    { number: 2, title: ctx.isArabic ? 'معلومات و الشحن'      : 'Customer Info & Shipping',icon: Truck,       completed: !!ctx.customerInfo && !!ctx.shippingMethod },
-    { number: 3, title: ctx.isArabic ? 'الموقع'                     : 'Location',               icon: MapPin,      completed: !!ctx.location && ctx.isAddressConfirmed },
-    { number: 4, title: ctx.isArabic ? 'الدفع'                      : 'Payment',                icon: CreditCard,  completed: !!ctx.paymentMethod },
-    { number: 5, title: ctx.isArabic ? 'مراجعة الطلب'               : 'Review',                 icon: CheckCircle, completed: false },
+    { number: 2, title: ctx.isArabic ? 'معلومات و الشحن'      : 'Customer Info & Shipping',icon: Truck,       completed: ctx.currentStep > 2 && !!ctx.customerInfo && !!ctx.shippingMethod },
+    { number: 3, title: ctx.isArabic ? 'الموقع'                     : 'Location',               icon: MapPin,      completed: ctx.currentStep > 3 && !!ctx.location && ctx.isAddressConfirmed },
+    { number: 4, title: ctx.isArabic ? 'الدفع'                      : 'Payment',                icon: CreditCard,  completed: ctx.currentStep > 4 && !!ctx.paymentMethod },
+    { number: 5, title: ctx.isArabic ? 'مراجعة الطلب'               : 'Review',                 icon: CheckCircle, completed: ctx.currentStep > 4 && !!ctx.paymentMethod },
   ]
 
   // ── autofill for CustomerInfoStep ──────────────────────────────────────────
@@ -97,6 +97,7 @@ export default function CheckoutPage() {
             location={ctx.location}
             showOutOfCoverageModal={ctx.showOutOfCoverageModal}
             editAddress={ctx.editAddress}
+            isAddressConfirmed={ctx.isAddressConfirmed}
             onAddAddress={async () => { if (typeof ctx.refetch === 'function') await ctx.refetch() }}
             onSelectAddress={(addr) => {
               ctx.setLocation({ latitude: addr.lat, longitude: addr.long, address: addr.address_1 })

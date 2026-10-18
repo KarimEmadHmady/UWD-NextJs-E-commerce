@@ -215,7 +215,7 @@ const ProductCardWrapper = ({
 }) => {
   const localProduct = {
     ...product,
-    image: product.image,
+    image: product.images?.featured,
     reviews: product.reviews,
     inStock: product.inStock,
     isNew: product.isNew,

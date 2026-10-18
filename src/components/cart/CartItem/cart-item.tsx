@@ -18,20 +18,21 @@ interface CartItemProps {
 
 export default function CartItemComponent({ item, onUpdateQuantity, onRemove, onMoveToWishlist }: CartItemProps) {
   const [isUpdating, setIsUpdating] = useState(false)
+  
 
   const handleQuantityChange = async (newQuantity: number) => {
     if (newQuantity < 1) return
-    if (!item.key) return // Need key for server operations
+    if (!item.key && !item.cart_item_key) return // Need key for server operations
     
     setIsUpdating(true)
     await new Promise((resolve) => setTimeout(resolve, 300)) // Simulate API call
-    onUpdateQuantity(item.key, newQuantity)
+    onUpdateQuantity(item.key || item.cart_item_key, newQuantity)
     setIsUpdating(false)
   }
 
   const handleRemove = () => {
-    if (!item.key) return // Need key for server operations
-    onRemove(item.key)
+    if (!item.key && !item.cart_item_key) return // Need key for server operations
+    onRemove(item.key || item.cart_item_key)
   }
 
   const formatPrice = (price: number) => {
@@ -43,8 +44,8 @@ export default function CartItemComponent({ item, onUpdateQuantity, onRemove, on
       {/* Product Image */}
       <div className="relative w-24 h-24 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden">
         <Image 
-          src={(item.images && item.images[0]) || (loyaltyRewards.find(r => r.productId === item.id || r.name === item.name)?.image as string) || "/placeholder.svg"} 
-          alt={item.name} 
+          src={item.image || (loyaltyRewards.find(r => r.productId === item.id || r.name === item.name)?.image as string) || "/placeholder.svg"} 
+          alt={item.name || "Product"} 
           fill 
           className="object-contain p-2" 
         />
@@ -54,12 +55,8 @@ export default function CartItemComponent({ item, onUpdateQuantity, onRemove, on
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-start mb-2">
           <div>
-            <h3 className="font-semibold text-gray-900 text-lg mb-1 line-clamp-2">{item.name}</h3>
-            <div className="flex items-center gap-4 text-sm text-gray-600">
-              <span>Category: {item.category}</span>
-              {/* <span>Brand: {item.brand}</span> */}
+            <h3 className="font-semibold text-gray-900 text-lg mb-1 line-clamp-2">{item.name || "Product"}</h3>
             </div>
-          </div>
           <Button
             variant="ghost"
             size="sm"
@@ -70,13 +67,10 @@ export default function CartItemComponent({ item, onUpdateQuantity, onRemove, on
           </Button>
         </div>
 
-        {/* Stock Status */}
-        {item.stock <= 0 && <p className="text-red-500 text-sm mb-2">Out of stock</p>}
-
         {/* Price and Quantity */}
         <div className="flex flex-col lg:flex-row items-center justify-between flex-wrap">
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-gray-900">{formatPrice(item.price)}</span>
+            <span className="text-xl font-bold text-gray-900">{formatPrice(item.price || 0)}</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -99,8 +93,8 @@ export default function CartItemComponent({ item, onUpdateQuantity, onRemove, on
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => handleQuantityChange(item.quantity + 1)}
-                disabled={isUpdating || item.stock <= item.quantity}
+                onClick={() => handleQuantityChange((item.quantity || 1) + 1)}
+                disabled={isUpdating}
                 className="px-1 h-6 text-xs lg:px-2 lg:h-8 lg:text-sm cursor-pointer"
               >
                 <Plus className="w-4 h-4 cursor-pointer" />
@@ -111,7 +105,7 @@ export default function CartItemComponent({ item, onUpdateQuantity, onRemove, on
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onMoveToWishlist(item.id)}
+              onClick={() => onMoveToWishlist(item.id || item.product_id || 0)}
               className="flex items-center gap-2 text-[10px] p-[5px] cursor-pointer"
             >
               <Heart className="w-3 h-3 cursor-pointer" />
@@ -123,7 +117,7 @@ export default function CartItemComponent({ item, onUpdateQuantity, onRemove, on
         {/* Subtotal */}
         <div className="mt-3 text-right">
           <span className="text-lg font-semibold text-gray-900">
-            Subtotal: {formatPrice(item.price * item.quantity)}
+            Subtotal: {formatPrice((item.price || 0) * (item.quantity || 1))}
           </span>
         </div>
       </div>

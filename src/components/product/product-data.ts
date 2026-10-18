@@ -1,7 +1,7 @@
 import type { CartItem } from '@/types/cart'
 import type { Product as ApiProduct, CartProduct } from '@/types/product'
 
-export interface Product extends Omit<ApiProduct, 'price' | 'regular_price' | 'sale_price' | 'stock_quantity' | 'stock_status'> {
+export interface Product extends Omit<ApiProduct, 'pricing' | 'stock' | 'reviews'> {
   price: number;
   originalPrice?: number;
   isNew?: boolean;
@@ -14,50 +14,50 @@ export interface Product extends Omit<ApiProduct, 'price' | 'regular_price' | 's
 
 // Convert API product to UI product
 export const convertApiProductToUI = (apiProduct: ApiProduct): Product => {
-  const price = parseFloat(String(apiProduct.price));
-  const regularPrice = parseFloat(apiProduct.regular_price || '0');
-  const salePrice = apiProduct.sale_price ? parseFloat(apiProduct.sale_price) : null;
-  
+  const price = parseFloat(String(apiProduct.pricing.price));
+  const regularPrice = parseFloat(apiProduct.pricing.regular_price || '0');
+  const salePrice = apiProduct.pricing.sale_price ? parseFloat(apiProduct.pricing.sale_price) : null;
+
   const isSale = !!salePrice && salePrice < regularPrice;
   const discount = isSale ? Math.round(((regularPrice - salePrice) / regularPrice) * 100) : 0;
-  
+
   return {
     ...apiProduct,
     price: salePrice || price,
     originalPrice: isSale ? regularPrice : undefined,
     isSale,
     discount,
-    inStock: apiProduct.stock_status === 'instock',
+    inStock: apiProduct.stock.status === 'instock',
     rating: 4.5, // Default rating since API doesn't provide it
     reviews: Math.floor(Math.random() * 200) + 10, // Random reviews for now
   };
 };
 
 // Convert product for cart
-export const convertToCartProduct = (product: Product): CartItem => ({
-  id: product.id,
-  name: product.name,
-  price: product.price,
-  description: product.description,
-  images: [product.image || '', ...(product.gallery || [])],
-  category: product.categories?.[0]?.name || 'General',
-  quantity: 1,
-  stock: product.inStock ? 10 : 0,
-  brand: 'Brand', // Default brand
-  tags: product.categories?.map((category) => category.name) || [],
-  rating: product.rating
-});
+// export const convertToCartProduct = (product: Product): CartItem => ({
+//   id: product.id,
+//   name: product.name,
+//   price: product.price,
+//   // description: product.description,
+//   images: [product.image || '', ...(product.gallery || [])],
+//   category: product.categories?.[0]?.name || 'General',
+//   quantity: 1,
+//   stock: product.inStock ? 10 : 0,
+//   brand: 'Brand', // Default brand
+//   tags: product.categories?.map((category) => category.name) || [],
+//   rating: product.rating
+// });
 
 // Convert API product to CartProduct for wishlist
 export const convertProductToCartProduct = (product: ApiProduct): CartProduct => ({
   id: product.id,
   name: product.name,
-  description: product.description,
-  price: parseFloat(String(product.price)),
-  images: [product.image || '', ...(product.gallery || [])],
+  description: product.description?.short || product.description?.full || '',
+  price: parseFloat(String(product.pricing.price)),
+  images: [product.images?.featured || '', ...(product.images?.gallery || [])],
   category: product.categories?.[0]?.name || 'General',
   rating: 4.5, // Default rating
-  stock: product.stock_quantity || 0,
+  stock: product.stock?.quantity || 0,
   brand: 'Brand', // Default brand
   tags: product.categories?.map((category) => category.name) || [],
 });
@@ -67,150 +67,206 @@ export const products: Product[] = [
   {
     id: 1,
     name: "Chocolate BonBites",
-    description: "Soft chocolate bites topped with rich creamy drizzle.",
-    short_description: "Soft chocolate bites",
-
+    description: { short: "Soft chocolate bites", full: "Soft chocolate bites topped with rich creamy drizzle." },
     price: 120.00,
     originalPrice: 140.00,
-    image: "/4-bites-choco-pecanbon.png",
+    images: { featured: "/4-bites-choco-pecanbon.png", gallery: [] },
     rating: 4.9,
     reviews: 210,
-    categories: [{ id: 1, name: "Cakes" }],
+    categories: [{ id: 1, name: "Cakes", slug: "cakes", image: "" }],
     isSale: true,
     discount: 14,
     inStock: true,
     slug: "chocolate-cake",
-    gallery: [],
     permalink: "",
+    is_new: false,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 2,
     name: "Strawberry Cream Rolls",
-    description: "Fluffy rolls filled with smooth cream and strawberry glaze.",
-    short_description: "Creamy strawberry rolls",
-
+    description: { short: "Creamy strawberry rolls", full: "Fluffy rolls filled with smooth cream and strawberry glaze." },
     price: 135.00,
-    image: "/caramel-pecanbon-bonbites.png",
+    images: { featured: "/caramel-pecanbon-bonbites.png", gallery: [] },
     rating: 4.8,
     reviews: 180,
-    categories: [{ id: 1, name: "Cheesecakes" }],
+    categories: [{ id: 1, name: "Cheesecakes", slug: "cheesecakes", image: "" }],
     isNew: true,
     inStock: true,
     slug: "strawberry-cheesecake",
-    gallery: [],
     permalink: "",
+    is_new: true,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 3,
     name: "Caramel Pecan Bites",
-    description: "Warm bites topped with caramel sauce and crunchy pecans.",
-    short_description: "Caramel pecan bites",
-
+    description: { short: "Caramel pecan bites", full: "Warm bites topped with caramel sauce and crunchy pecans." },
     price: 90.00,
     originalPrice: 110.00,
-    image: "/chillatta-caramel.png",
+    images: { featured: "/chillatta-caramel.png", gallery: [] },
     rating: 4.7,
     reviews: 156,
-    categories: [{ id: 1, name: "Oriental" }],
+    categories: [{ id: 1, name: "Oriental", slug: "oriental", image: "" }],
     isSale: true,
     discount: 18,
     inStock: true,
     slug: "baklava",
-    gallery: [],
     permalink: "",
+    is_new: false,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 4,
     name: "Classic Cinnamon Roll",
-    description: "Freshly baked roll with signature cinnamon and creamy frosting.",
-    short_description: "Classic cinnamon roll",
-
+    description: { short: "Classic cinnamon roll", full: "Freshly baked roll with signature cinnamon and creamy frosting." },
     price: 100.00,
-    image: "/cinnabon-caramel-pecanbon-2pk.png",
+    images: { featured: "/cinnabon-caramel-pecanbon-2pk.png", gallery: [] },
     rating: 4.6,
     reviews: 203,
-    categories: [{ id: 1, name: "Oriental" }],
+    categories: [{ id: 1, name: "Oriental", slug: "oriental", image: "" }],
     inStock: false,
     slug: "kunafa",
-    gallery: [],
     permalink: "",
+    is_new: false,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 5,
     name: "Mini BonBites Box",
-    description: "Assorted mini bites with soft dough and sweet toppings.",
-    short_description: "Mini bites box",
-
+    description: { short: "Mini bites box", full: "Assorted mini bites with soft dough and sweet toppings." },
     price: 75.00,
     originalPrice: 90.00,
-    image: "/cinnabon-caramel-pecanbon-4pk.png",
+    images: { featured: "/cinnabon-caramel-pecanbon-4pk.png", gallery: [] },
     rating: 4.8,
     reviews: 78,
-    categories: [{ id: 1, name: "Pastries" }],
+    categories: [{ id: 1, name: "Oriental", slug: "oriental", image: "" }],
     isSale: true,
     discount: 17,
     inStock: true,
     slug: "macarons-box-6",
-    gallery: [],
     permalink: "",
+    is_new: false,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 6,
     name: "Classic Cream Roll",
-    description: "Soft roll layered with rich cream and signature flavor.",
-    short_description: "Soft cream roll",
-
+    description: { short: "Soft cream roll", full: "Soft roll layered with rich cream and signature flavor." },
     price: 110.00,
-    image: "/classic-bites-4-pcs.png",
+    images: { featured: "/classic-bites-4-pcs.png", gallery: [] },
     rating: 4.9,
     reviews: 45,
-    categories: [{ id: 1, name: "Cakes" }],
+    categories: [{ id: 1, name: "Cakes", slug: "cakes", image: "" }],
     isNew: true,
     inStock: true,
     slug: "tiramisu",
-    gallery: [],
     permalink: "",
+    is_new: true,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 7,
     name: "Sweet Syrup Bites",
-    description: "Golden baked bites soaked in sweet syrup and butter flavor.",
-    short_description: "Sweet syrup bites",
-
+    description: { short: "Sweet syrup bites", full: "Golden baked bites soaked in sweet syrup and butter flavor." },
     price: 60.00,
     originalPrice: 75.00,
-    image: "/cinnabon-classic-2pk.png",
+    images: { featured: "/cinnabon-classic-2pk.png", gallery: [] },
     rating: 4.5,
     reviews: 67,
-    categories: [{ id: 1, name: "Oriental" }],
+    categories: [{ id: 1, name: "Oriental", slug: "oriental", image: "" }],
     isSale: true,
     discount: 20,
     inStock: true,
     slug: "basbousa",
-    gallery: [],
     permalink: "",
+    is_new: false,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 
   {
     id: 8,
     name: "Choco Chip Bites",
-    description: "Warm soft bites filled with melted chocolate chips.",
-    short_description: "Chocolate chip bites",
-
+    description: { short: "Chocolate chip bites", full: "Warm soft bites filled with melted chocolate chips." },
     price: 55.00,
-    image: "/combo-no-nuts-6pk.png",
+    images: { featured: "/combo-no-nuts-6pk.png", gallery: [] },
     rating: 4.4,
     reviews: 134,
-    categories: [{ id: 1, name: "Cookies" }],
+    categories: [{ id: 1, name: "Cookies", slug: "cookies", image: "" }],
     inStock: true,
     slug: "chocolate-chip-cookies-box-8",
-    gallery: [],
     permalink: "",
+    is_new: false,
+    is_favorite: false,
+    sku: "",
+    type: "",
+    status: "",
+    featured: false,
+    dimensions: { length: "", width: "", height: "", weight: "" },
+    shipping: { required_shipping: false, shipping_class: "", shipping_class_id: 0 },
+    seo: { created_at: "", updated_at: "" },
+    flags: { virtual: false, downloadable: false, purchasable: true, backorders_allowed: false },
   },
 ];

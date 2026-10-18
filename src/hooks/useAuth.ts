@@ -76,7 +76,7 @@ export const useAuth = () => {
     return result;
   };
 
-  const login = async (loginData: { username: string; password: string }) => {
+  const login = async (loginData: { identifier: string; password: string }) => {
     const result = await dispatch(loginUserAsync(loginData));
     if (result.meta.requestStatus === 'fulfilled') {
       dispatch(loadUserFromStorage());

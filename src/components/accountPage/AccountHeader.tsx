@@ -3,12 +3,10 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/common/avatar/avatar"
 import { Card, CardContent } from "@/components/common/card/card"
 import { Package, CreditCard, Heart } from "lucide-react"
+import type { ProfileData } from "@/services/profileService"
 
 interface AccountHeaderProps {
-  editName: string
-  editAvatar: string
-  email: string
-  phone_number?: string
+  profile: ProfileData | null
   totalOrders: number
   totalSpent: number
   wishlistCount: number
@@ -17,32 +15,44 @@ interface AccountHeaderProps {
 }
 
 export default function AccountHeader({
-  editName,
-  editAvatar,
-  email,
-  phone_number,
+  profile,
   totalOrders,
   totalSpent,
   wishlistCount,
   isArabic,
   formatPrice,
 }: AccountHeaderProps) {
+  const displayName = profile?.name || profile?.username || 'User'
+  const initials = displayName
+    .split(' ')
+    .map((n: string) => n[0]?.toUpperCase())
+    .join('')
+    .slice(0, 2)
+
   return (
     <div className="mb-8">
       {/* User Info */}
       <div className="flex items-center gap-6 mb-6">
         <Avatar className="w-20 h-20">
-          <AvatarImage src={editAvatar} alt={editName || "User"} />
-          <AvatarFallback className="text-xl">
-            {(editName || "User").split(" ").map((n: string) => n[0]).join("")}
+          <AvatarImage 
+            src={profile?.avatar_url || '/placeholder.svg'} 
+            alt={displayName}
+          />
+          <AvatarFallback className="text-xl font-medium text-secondary">
+            {initials}
           </AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">{editName}</h1>
-          <p className="text-gray-600">{email}</p>
-          {phone_number && (
-            <p className="text-sm text-gray-500">{phone_number}</p>
-          )}
+          <h1 className="text-3xl font-bold text-gray-900">{displayName}</h1>
+          <p className="text-gray-600">{profile?.email}</p>
+          <div className="flex items-center gap-2 mt-1">
+            <span className="text-sm text-gray-600">@{profile?.username}</span>
+            {profile?.roles && profile.roles.length > 0 && (
+              <span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">
+                {profile.roles[0]}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 

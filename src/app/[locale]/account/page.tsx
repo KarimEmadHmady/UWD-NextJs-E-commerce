@@ -32,6 +32,7 @@ import WishlistTab from "@/components/accountPage/WishlistTab"
 import AddressesTab from "@/components/accountPage/AddressesTab"
 import LoyaltyTab from "@/components/accountPage/LoyaltyTab"
 import SettingsTab from "@/components/accountPage/SettingsTab"
+import { useProfile } from "@/hooks/useProfile"
 
 import type { CartProduct, Order } from "@/types"
 
@@ -77,9 +78,11 @@ export default function AccountPage() {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") || "" : ""
   const { addresses: backendAddresses, loading: addressesLoading, refetch } = useUserAddresses(token)
   const allAddresses = backendAddresses || []
+  const { profile } = useProfile(token)
 
   const totalOrders = orders.length
   const totalSpent = orders.reduce((sum: number, o: any) => sum + (o.total || 0), 0)
+  const wishlistCount = wishlistItems.length
 
   const editName = user.name || user.username || ""
   const userAvatar = "/placeholder.svg?height=100&width=100"
@@ -102,11 +105,10 @@ export default function AccountPage() {
       order.items.forEach((item: any) => {
         addCartItem({
           id: item.id, name: item.name, description: item.description || "",
-          price: item.price, quantity: item.quantity || 1,
-          images: item.images || [item.image || "/placeholder.svg"],
+          price: item.price, images: item.images || [item.image || "/placeholder.svg"],
           category: item.category || "", rating: item.rating || 0,
           stock: item.stock || 0, brand: item.brand || "", tags: item.tags || [],
-        })
+        }, item.quantity || 1)
       })
       notify("success", isArabic ? "Items added to cart" : "Items added to cart")
       router.push(`/${locale}/cart`)
@@ -132,13 +134,10 @@ export default function AccountPage() {
         <div className="max-w-7xl mx-auto px-4 py-8">
           {/* Header */}
           <AccountHeader
-            editName={editName}
-            editAvatar={userAvatar}
-            email={user?.email || "guest@example.com"}
-            phone_number={user?.phone_number}
+            profile={profile}
             totalOrders={totalOrders}
             totalSpent={totalSpent}
-            wishlistCount={wishlistItems.length}
+            wishlistCount={wishlistCount}
             isArabic={isArabic}
             formatPrice={formatPrice}
           />
@@ -234,6 +233,10 @@ export default function AccountPage() {
                 editName={editName}
                 editAvatar={userAvatar}
                 handleLogout={handleLogout}
+                token={token}
+                onProfileUpdate={(updatedProfile) => {
+                  // Update the user data in Redux if needed
+                }}
               />
             </TabsContent>
           </Tabs>

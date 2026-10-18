@@ -86,10 +86,10 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
       address: loc.address,
     });
     if (result.meta?.requestStatus === 'fulfilled') {
-      setLocationCheckMsg('✔️ This address is within our service area.');
+        setLocationCheckMsg('✔️ هذا العنوان ضمن نطاق خدماتنا.');
       setNewLocation(loc);
     } else {
-      setLocationCheckMsg('❌ This address is outside our service area.');
+      setLocationCheckMsg('❌ هذا العنوان خارج نطاق خدماتنا.');
       setNewLocation(null);
     }
   };
@@ -242,17 +242,44 @@ export default function AddressSelector({ addresses, onAddAddress, onSelect, def
         onCloseOutOfCoverageModal={onCloseOutOfCoverageModal} 
       />
       
-      {locationCheckMsg && (
-        <div
-          className={`mt-2 text-sm ${
-            locationCheckMsg.includes('✔️')
-              ? 'text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2'
-              : 'text-secondary bg-red-50 border border-red-200 rounded px-3 py-2'
-          }`}
-        >
-          {locationCheckMsg}
+{locationCheckMsg && (
+  <>
+    {locationCheckMsg.includes('✔️') ? (
+      <div className="mt-2 relative overflow-hidden rounded-xl border border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 px-4 py-3 shadow-md shadow-green-100">
+        <div className="absolute inset-0 bg-gradient-to-r from-green-400/10 to-emerald-400/10 pointer-events-none" />
+        <div className="relative flex items-center gap-3">
+          <div className="relative flex-shrink-0">
+            <div className="w-7 h-7 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center shadow-md shadow-green-200">
+              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <span className="absolute inset-0 rounded-full bg-green-400/30 animate-ping" />
+          </div>
+          <span className="text-sm font-medium text-green-800">
+            {locationCheckMsg.replace('✔️', '').trim()}
+          </span>
         </div>
-      )}
+      </div>
+    ) : (
+      <div className="mt-2 relative overflow-hidden rounded-xl border border-red-200 bg-gradient-to-r from-red-50 to-rose-50 px-4 py-3 shadow-md shadow-red-100">
+        <div className="absolute inset-0 bg-gradient-to-r from-red-400/10 to-rose-400/10 pointer-events-none" />
+        <div className="relative flex items-center gap-3">
+          <div className="relative flex-shrink-0">
+            <div className="w-7 h-7 bg-gradient-to-br from-red-400 to-rose-500 rounded-full flex items-center justify-center shadow-md shadow-red-200">
+              <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </div>
+          </div>
+          <span className="text-sm font-medium text-red-800">
+            {locationCheckMsg}
+          </span>
+        </div>
+      </div>
+    )}
+  </>
+)}
 
       {/* ✅ الفورم يظهر فقط لما newLocation يكون موجود والموقع صحيح */}
       {newLocation && locationCheckMsg.includes('✔️') && (

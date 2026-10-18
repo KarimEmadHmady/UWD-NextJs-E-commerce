@@ -195,12 +195,22 @@ export function useCheckoutLogic() {
     return unique
   })()
 
-    // ── auto-select first saved address on step 2 ───────────────────────────────
+    // ── auto-select first saved address on step 3 ───────────────────────────────
   useEffect(() => {
-    if (currentStep === 2 && mappedAddresses.length > 0 && !selectedAddress) {
+    if (currentStep === 3 && mappedAddresses.length > 0 && !selectedAddress) {
       const def = mappedAddresses.find(a => a.isDefault) || mappedAddresses[0]
       setSelectedAddress(def)
-      setLocation({ latitude: def.latitude, longitude: def.longitude, address: def.address_1 })
+      // Use both lat/long and latitude/longitude for compatibility
+      const lat = def.lat || def.latitude
+      const long = def.long || def.longitude
+      const addr = def.address_1 || def.address
+      setLocation({ latitude: lat, longitude: long, address: addr })
+      // Auto-confirm if address has valid location data
+      if (lat && long && addr && 
+          lat !== 0 && long !== 0 && 
+          !isNaN(lat) && !isNaN(long)) {
+        setIsAddressConfirmed(true)
+      }
     }
   }, [currentStep, mappedAddresses.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -332,7 +342,8 @@ export function useCheckoutLogic() {
   }
 
   const handleConfirmAddress = () => {
-    if (notificationShownRef.current) { notificationShownRef.current = false; return }
+    // Only block if notification was recently shown (within last second)
+    if (notificationShownRef.current) return
 
     if (!selectedAddress) {
       notificationShownRef.current = true
@@ -341,9 +352,14 @@ export function useCheckoutLogic() {
       return
     }
 
-    const validLat  = location?.latitude  && location.latitude  !== 0 && !isNaN(location.latitude)
-    const validLong = location?.longitude && location.longitude !== 0 && !isNaN(location.longitude)
-    const validAddr = location?.address   && typeof location.address === 'string' && location.address.trim().length > 0
+    // Check location data from both location object and selectedAddress
+    const lat = location?.latitude || selectedAddress?.lat || selectedAddress?.latitude
+    const long = location?.longitude || selectedAddress?.long || selectedAddress?.longitude
+    const addr = location?.address || selectedAddress?.address_1 || selectedAddress?.address
+
+    const validLat  = lat && lat !== 0 && !isNaN(lat)
+    const validLong = long && long !== 0 && !isNaN(long)
+    const validAddr = addr && typeof addr === 'string' && addr.trim().length > 0
 
     if (!validLat || !validLong || !validAddr) {
       notificationShownRef.current = true
@@ -356,8 +372,7 @@ export function useCheckoutLogic() {
     }
 
     setIsAddressConfirmed(true)
-    setCustomerInfo(null)
-    setCurrentStep(3)
+    setCurrentStep(4)
   }
 
   const handlePlaceOrder = (_reviewData: any) => {

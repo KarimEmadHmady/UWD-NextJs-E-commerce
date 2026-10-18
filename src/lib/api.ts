@@ -34,21 +34,48 @@ interface ApiFetchOptions extends RequestInit {
 }
 
 export async function apiFetch(url: string, options: ApiFetchOptions = {}, retryCount = 1): Promise<any> {
-  let headers = {
-    ...(options.headers || {}),
+  console.log('🌐 API Request:', { url, method: options.method || 'GET', useAuthToken: options.useAuthToken });
+
+  let headers: Record<string, string> = {
+    ...(options.headers as Record<string, string> || {}),
   };
-  //  add token only in useAuthToken=true
+
+  // ✅ حط Content-Type تلقائي لو مش موجود ومفيش body عبارة عن FormData
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  if (!isFormData && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   if (options.useAuthToken) {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (token) {
       headers = { ...headers, Authorization: `Bearer ${token}` };
     }
   }
-  let finalOptions: RequestInit = { ...options, headers };
-  // Interceptors before request
+
+  // ✅ لو الـ body عبارة عن object، اعمله stringify تلقائي
+  let body = options.body;
+  if (
+    body &&
+    typeof body === 'object' &&
+    !isFormData &&
+    !(body instanceof Blob) &&
+    !(body instanceof ArrayBuffer)
+  ) {
+    body = JSON.stringify(body);
+  }
+
+  let finalOptions: RequestInit = { 
+    ...options, 
+    headers, 
+    body,
+    credentials: options.credentials || 'include', // ✅ عشان الكوكي (cart_hash) يمشي مع الطلب
+  };
+
   const intercepted = await applyRequestInterceptors(url, finalOptions);
   url = intercepted.url;
   finalOptions = intercepted.options;
+
   let response: Response;
   let data: any;
   try {
@@ -59,14 +86,14 @@ export async function apiFetch(url: string, options: ApiFetchOptions = {}, retry
     } else {
       data = await response.text();
     }
-    // Interceptors after response
     data = await applyResponseInterceptors(response, data);
+    console.log('🌐 API Response:', { status: response.status, ok: response.ok, data });
+
     if (!response.ok) {
       throw new ApiError(data.message || 'API Error', response.status, data);
     }
     return data;
   } catch (error: any) {
-    // Retry for network errors or 5xx
     if (retryCount > 0 && (error instanceof TypeError || (error.status && error.status >= 500))) {
       return apiFetch(url, options, retryCount - 1);
     }
