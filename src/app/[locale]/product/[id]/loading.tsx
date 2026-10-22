@@ -1,26 +1,58 @@
 import Skeleton from '@/components/common/Skeleton';
 
 /**
- * Loading component - Displays skeleton loaders for product details while data is loading.
+ * Clean & Minimal Product Loading Skeleton
  */
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <div className="max-w-4xl w-full bg-white rounded-xl shadow p-8 flex flex-col md:flex-row gap-8">
-        {/* Image Skeleton */}
-        <Skeleton width="320px" height="320px" borderRadius="20px" className="mx-auto md:mx-0" />
-        <div className="flex-1 flex flex-col gap-4">
-          <Skeleton width="60%" height="32px" />
-          <Skeleton width="30%" height="24px" />
-          <Skeleton width="80%" height="20px" />
-          <Skeleton width="90%" height="16px" />
-          <Skeleton width="70%" height="16px" />
-          <div className="flex gap-2 mt-4">
-            <Skeleton width="120px" height="40px" borderRadius="8px" />
-            <Skeleton width="120px" height="40px" borderRadius="8px" />
+    <div className="min-h-screen bg-neutral-50/60 pb-16 pt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        {/* Main Card */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            
+            {/* Left: Big Product Image Block */}
+            <div className="lg:col-span-5">
+              <Skeleton className="w-full aspect-square rounded-2xl" />
+            </div>
+
+            {/* Right: Big Clean Info Blocks */}
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+              <div className="space-y-5">
+                {/* Title */}
+                <Skeleton className="w-3/4 h-10 rounded-xl" />
+                
+                {/* Rating & Tag */}
+                <Skeleton className="w-48 h-6 rounded-lg" />
+
+                {/* Price Block */}
+                <Skeleton className="w-full h-24 rounded-2xl" />
+
+                {/* Description Block */}
+                <Skeleton className="w-full h-20 rounded-2xl" />
+              </div>
+
+              {/* Action Buttons */}
+              <div className="space-y-4 pt-4">
+                <div className="flex gap-4">
+                  <Skeleton className="flex-1 h-14 rounded-xl" />
+                  <Skeleton className="flex-1 h-14 rounded-xl" />
+                </div>
+                <Skeleton className="w-full h-12 rounded-xl" />
+              </div>
+            </div>
+
           </div>
         </div>
+
+        {/* Bottom Details Block */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100">
+          <Skeleton className="w-64 h-8 rounded-xl mb-6" />
+          <Skeleton className="w-full h-40 rounded-2xl" />
+        </div>
+
       </div>
     </div>
   );
-} 
+}

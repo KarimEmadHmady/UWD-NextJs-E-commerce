@@ -23,6 +23,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
   const { items: wishlistItems, addItem: addWishlist, removeItem: removeWishlist } = useWishlist()
   const isInWishlist = wishlistItems.some((item) => item.id === product.id)
   const { notify } = useNotifications();
+  const isInStock = product.stock?.is_in_stock ?? (product.stock?.status === 'instock' || product.inStock);
   
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault()
@@ -35,7 +36,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
       images: [product.images?.featured || '', ...(product.images?.gallery || [])],
       category: product.categories?.[0]?.name || 'General',
       rating: product.rating,
-      stock: product.inStock ? 10 : 0,
+      stock: isInStock ? (product.stock?.quantity ?? 10) : 0,
       brand: "Brand",
       tags: product.categories?.map((category) => category.name) || [],
     }
@@ -63,7 +64,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
         images: [product.images?.featured || '', ...(product.images?.gallery || [])],
         category: product.categories?.[0]?.name || 'General',
         rating: product.rating,
-        stock: product.inStock ? 10 : 0,
+        stock: isInStock ? (product.stock?.quantity ?? 10) : 0,
         brand: 'Brand',
         tags: product.categories?.map((category) => category.name) || [],
       }
@@ -79,6 +80,16 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
   }
 
   const [isImgLoading, setIsImgLoading] = useState(true);
+
+  const featuredImage = product.images?.featured || "/placeholder.svg";
+  const secondaryImage =
+    Array.isArray(product.images?.gallery) &&
+    product.images.gallery.length > 0 &&
+    product.images.gallery[0] &&
+    product.images.gallery[0] !== featuredImage &&
+    product.images.gallery[0].trim() !== ""
+      ? product.images.gallery[0]
+      : null;
 
   return (
     <Link
@@ -96,24 +107,39 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
           </div>
         )}
         <Image
-          src={product.images?.featured || "/placeholder.svg"}
+          src={featuredImage}
           alt={product.name}
           fill
-          className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+          className={`object-cover w-full h-full transition-all duration-500 ${
+            secondaryImage
+              ? "group-hover:opacity-0 group-hover:scale-105"
+              : "group-hover:scale-110"
+          }`}
           onLoadingComplete={() => setIsImgLoading(false)}
           onError={() => setIsImgLoading(false)}
           style={isImgLoading ? { visibility: 'hidden' } : {}}
         />
+        {secondaryImage && (
+          <Image
+            src={secondaryImage}
+            alt={`${product.name} alternate view`}
+            fill
+            className="object-cover w-full h-full opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:scale-110 absolute inset-0"
+          />
+        )}
 
         {/* Badges */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
-          {product.isNew && (
+          {(product.isNew || product.is_new) && (
             <Badge className="bg-green-500 text-white">New</Badge>
           )}
-          {product.isSale && product.discount && (
+          {product.featured && (
+            <Badge className="bg-amber-500 text-white">Featured</Badge>
+          )}
+          {(product.isSale || product.pricing?.on_sale) && (product.discount ? product.discount > 0 : false) && (
             <Badge className="bg-secondary text-white">-{product.discount}%</Badge>
           )}
-          {!product.inStock && (
+          {!isInStock && (
             <Badge variant="secondary">Out of Stock</Badge>
           )}
         </div>
@@ -139,7 +165,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
         </div>
 
         {/* Add to Cart - Icon Only on Mobile */}
-        {product.inStock && (
+        {isInStock && (
           <button
             className="absolute bottom-2 right-3.5 z-20 bg-secondary text-white rounded-full p-[8px] shadow-lg sm:hidden cursor-pointer"
             onClick={handleAddToCart}
@@ -152,7 +178,7 @@ export default function ShopProductCard({ product }: ShopProductCardProps) {
         )}
 
         {/* Add to Cart - Full Button on Desktop */}
-        {product.inStock && (
+        {isInStock && (
           <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 right-2 sm:right-4 hidden sm:block opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
             <Button
               className="w-full bg-white/90 hover:bg-white text-black shadow-lg backdrop-blur-sm text-xs sm:text-base py-2 sm:py-3 cursor-pointer"

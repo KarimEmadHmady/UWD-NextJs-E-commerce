@@ -1,5 +1,5 @@
 import type { CartItem } from '@/types/cart'
-import type { Product as ApiProduct, CartProduct } from '@/types/product'
+import type { Product as ApiProduct, CartProduct, Pricing, Stock, Reviews } from '@/types/product'
 
 export interface Product extends Omit<ApiProduct, 'pricing' | 'stock' | 'reviews'> {
   price: number;
@@ -10,26 +10,40 @@ export interface Product extends Omit<ApiProduct, 'pricing' | 'stock' | 'reviews
   inStock: boolean;
   rating: number;
   reviews: number;
+  pricing?: Pricing;
+  stock?: Stock;
+  rawReviews?: Reviews;
 }
 
 // Convert API product to UI product
 export const convertApiProductToUI = (apiProduct: ApiProduct): Product => {
-  const price = parseFloat(String(apiProduct.pricing.price));
-  const regularPrice = parseFloat(apiProduct.pricing.regular_price || '0');
-  const salePrice = apiProduct.pricing.sale_price ? parseFloat(apiProduct.pricing.sale_price) : null;
+  const price = parseFloat(String(apiProduct.pricing?.price || '0'));
+  const regularPrice = parseFloat(apiProduct.pricing?.regular_price || '0');
+  const salePrice = apiProduct.pricing?.sale_price ? parseFloat(apiProduct.pricing.sale_price) : null;
 
-  const isSale = !!salePrice && salePrice < regularPrice;
-  const discount = isSale ? Math.round(((regularPrice - salePrice) / regularPrice) * 100) : 0;
+  const isSale = !!apiProduct.pricing?.on_sale || (salePrice !== null && !isNaN(salePrice) && salePrice < regularPrice);
+  const discount = isSale && regularPrice > 0
+    ? Math.round(((regularPrice - (salePrice || price)) / regularPrice) * 100)
+    : 0;
+
+  const parsedRating = parseFloat(apiProduct.reviews?.average_rating || '0');
+  const reviewCount = apiProduct.reviews?.review_count ?? apiProduct.reviews?.rating_count ?? 0;
 
   return {
     ...apiProduct,
-    price: salePrice || price,
-    originalPrice: isSale ? regularPrice : undefined,
+    price: (salePrice !== null && !isNaN(salePrice) && salePrice > 0) ? salePrice : price,
+    originalPrice: isSale && regularPrice > 0 ? regularPrice : undefined,
     isSale,
     discount,
-    inStock: apiProduct.stock.status === 'instock',
-    rating: 4.5, // Default rating since API doesn't provide it
-    reviews: Math.floor(Math.random() * 200) + 10, // Random reviews for now
+    isNew: apiProduct.is_new,
+    inStock: apiProduct.stock?.is_in_stock ?? (apiProduct.stock?.status === 'instock'),
+    rating: !isNaN(parsedRating) ? parsedRating : 0,
+    reviews: reviewCount,
+    pricing: apiProduct.pricing,
+    stock: apiProduct.stock,
+    rawReviews: apiProduct.reviews,
+    attributes: apiProduct.attributes || [],
+    variations: apiProduct.variations || [],
   };
 };
 

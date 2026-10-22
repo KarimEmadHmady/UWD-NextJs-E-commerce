@@ -8,6 +8,8 @@ import { useProduct } from '@/hooks/useProducts';
 import { convertApiProductToUI } from '@/components/product/product-data';
 import Skeleton from '@/components/common/Skeleton';
 
+import ProductSkeleton from './loading';
+
 type ParamsType = {
   locale?: string;
   id?: string;
@@ -30,32 +32,8 @@ export default function ProductPage({ params }: { params: Promise<ParamsType> })
 
   const { data: apiProduct, isLoading, error } = useProduct(productId || 0);
 
-
-
   if (!resolvedParams || !productId || isLoading) {
-    return (
-      <RevealOnScroll>
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div>
-              <Skeleton className="w-full h-96 mb-4" />
-              <div className="grid grid-cols-4 gap-2">
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <Skeleton key={index} className="w-full h-20" />
-                ))}
-              </div>
-            </div>
-            <div>
-              <Skeleton className="w-3/4 h-8 mb-4" />
-              <Skeleton className="w-1/2 h-6 mb-4" />
-              <Skeleton className="w-full h-32 mb-4" />
-              <Skeleton className="w-1/3 h-12 mb-4" />
-              <Skeleton className="w-full h-20" />
-            </div>
-          </div>
-        </div>
-      </RevealOnScroll>
-    );
+    return <ProductSkeleton />;
   }
 
   if (error || !apiProduct) {
@@ -65,9 +43,5 @@ export default function ProductPage({ params }: { params: Promise<ParamsType> })
 
   const product = convertApiProductToUI(apiProduct);
 
-  return (
-    <RevealOnScroll>
-      <ProductDetails product={product} />
-    </RevealOnScroll>
-  );
+  return <ProductDetails product={product} />;
 }

@@ -1,4 +1,25 @@
-// src/types/product.d.ts 
+export interface ProductAttribute {
+  id?: number;
+  name: string;
+  slug?: string;
+  options?: string[];
+  visible?: boolean;
+  variation?: boolean;
+  position?: number;
+}
+
+export interface ProductVariation {
+  id: number;
+  price?: string | number;
+  regular_price?: string;
+  sale_price?: string;
+  is_in_stock?: boolean;
+  attributes?: Record<string, string> | any[];
+  image?: string;
+  sku?: string;
+  [key: string]: any;
+}
+
 export interface Product {
   id: number;
   is_new: boolean;
@@ -20,6 +41,8 @@ export interface Product {
   description: Description;
   seo: Seo;
   flags: Flags;
+  attributes?: ProductAttribute[];
+  variations?: ProductVariation[];
 }
 
 export interface Pricing {

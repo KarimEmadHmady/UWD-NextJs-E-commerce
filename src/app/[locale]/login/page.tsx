@@ -92,7 +92,7 @@ export default function LoginPage() {
                     className="pl-10"
                   />
                 </div>
-                <Link href="#" className="text-sm text-secondary hover:underline text-right block">
+                <Link href={`/${locale}/forgot-password`} className="text-sm text-secondary hover:underline text-right block">
                   {isArabic ? 'هل نسيت كلمة المرور؟' : 'Forgot password?'}
                 </Link>
               </div>

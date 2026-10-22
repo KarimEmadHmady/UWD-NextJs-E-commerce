@@ -174,3 +174,109 @@ export const loginUser = async (loginData: {
     };
   }
 };
+
+export const forgotPassword = async (phone: string) => {
+  try {
+    const response = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ phone }),
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.success !== false) {
+      return {
+        success: true,
+        message: data.message || 'Reset OTP sent successfully',
+        data: data.data,
+      };
+    } else {
+      return {
+        success: false,
+        message: data.message || 'Failed to send reset OTP',
+        data: data,
+      };
+    }
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    return {
+      success: false,
+      message: 'An error occurred while sending OTP, please try again',
+    };
+  }
+};
+
+export const verifyResetOtp = async (phone: string, otp: string) => {
+  try {
+    const response = await fetch(`${API_BASE}/auth/verify-reset-otp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ phone, otp }),
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.success !== false) {
+      return {
+        success: true,
+        message: data.message || 'OTP verified successfully',
+        data: data.data,
+      };
+    } else {
+      return {
+        success: false,
+        message: data.message || 'Invalid OTP code',
+        data: data,
+      };
+    }
+  } catch (error) {
+    console.error('Verify OTP error:', error);
+    return {
+      success: false,
+      message: 'An error occurred while verifying OTP, please try again',
+    };
+  }
+};
+
+export const resetPassword = async (payload: {
+  phone: string;
+  reset_token: string;
+  new_password: string;
+}) => {
+  try {
+    const response = await fetch(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.success !== false) {
+      return {
+        success: true,
+        message: data.message || 'Password reset successfully',
+        data: data.data,
+      };
+    } else {
+      return {
+        success: false,
+        message: data.message || 'Failed to reset password',
+        data: data,
+      };
+    }
+  } catch (error) {
+    console.error('Reset password error:', error);
+    return {
+      success: false,
+      message: 'An error occurred while resetting password, please try again',
+    };
+  }
+};
